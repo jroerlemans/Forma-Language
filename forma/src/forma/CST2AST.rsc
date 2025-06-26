@@ -19,5 +19,5 @@ import forma::Syntax;
  */
 
 Forma load((Forma)`forma`) {
-    return forma("test");
+    return forma("testhoi");
 }

@@ -1,6 +1,7 @@
 module forma::Plugin
 
 import IO;
+import String;
 
 import util::Reflective;
 import util::IDEServices;
@@ -10,6 +11,7 @@ import forma::Server;
 import forma::Parser;
 import forma::CST2AST;
 import forma::Check;
+import forma::CodeGen;
 
 /*
  * This function is defined to test the functionality of the whole assignment. It receives a file path as a parameter and returns true if the program satisfies the specification or false otherwise.
@@ -18,11 +20,49 @@ import forma::Check;
  */
 bool checkWellformedness(loc fil) {
   // Parsing
-  &T resource = parseLaBouR(fil);
+  &T resource = parseForma(fil).top;
   // Transform the parse tree into an abstract syntax tree
-  &T ast = cst2ast(resource);
+  &T ast = load(resource);
   // Check the well-formedness of the program
-  return checkBoulderWallConfiguration(ast);
+  return checkFormaConfiguration(ast);
+}
+
+// Generate .py string from .dbl file
+str generateCode(loc fil) {
+	bool wellformed = false;
+	&T resource = parseForma(fil).top;
+	&T ast = load(resource);	
+
+	try {
+		wellformed = checkFormaConfiguration(ast);
+	} catch exp: println("Error in <fil.file>: <exp>");
+	if (wellformed) {
+		return generate(ast);
+	} else {
+		return "";
+	}
+}
+
+// Given a folder, create new "output files" folder
+// within the same parent directory with a .py file for each
+// well-formed .dbl file in the given folder.
+void frmToWeb(loc folder) {
+	list[loc] files = folder.ls;
+	
+	for (loc folderFile <- files) {
+        str baseName = replaceAll(folderFile.file, ".frm", "");
+        str jsFileName = baseName + ".js";
+        str htmlFileName = "index.html";
+        loc outputDir = folder.parent + "output" + baseName + "/";
+
+        // JS content
+        str jsContent = generateCode(folderFile);
+        writeFile(outputDir + jsFileName, jsContent);
+
+        // HTML content replace with your actual template
+        str htmlContent = generateHTML(baseName);
+        writeFile(outputDir + htmlFileName, htmlContent);
+    }
 }
 
 /*
