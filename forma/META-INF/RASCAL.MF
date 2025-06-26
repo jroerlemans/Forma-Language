@@ -1,0 +1,7 @@
+Manifest-Version: 1.0
+Project-Name: forma
+Source: src
+Language: forma::Plugin
+Language-Name: Forma
+Language-Extensions: frm
+Require-Libraries: |lib://rascal-lsp/|
