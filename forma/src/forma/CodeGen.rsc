@@ -6,7 +6,20 @@ import List;
 import String;
 
 str generate(Forma forma) {
-    return generateDummyScene();
+    init = generateSVGWrapper();
+
+     // Generate SVG elements for draw statements
+    str svgElements = "";
+    str drawElements = "";
+    for (stmt <- forma.stmts) {
+        switch (stmt) {
+            case circle(name, props):
+                svgElements += generateCircle(name, props);
+            case draw(name):
+                drawElements += "svg.appendChild(" + name + ")\n";
+        }
+    }
+    return init + svgElements + drawElements;
 }
 
 str generateDummyScene() {
@@ -23,6 +36,27 @@ str generateDummyScene() {
 
     svg.appendChild(circle);
     ";
+}
+
+str generateSVGWrapper() {
+    return "const svg = document.getElementById(\"canvas\");
+           'const svgNS = \"http://www.w3.org/2000/svg\";
+           'svg.setAttribute(\"viewBox\", \"0 0 500 500\")\n";
+}
+
+str generateCircle(str name, list[Property] props) {
+    result = "const " + name +  " = document.createElementNS(svgNS, \"circle\")\n";
+    defaultPos = 500 / 2;
+    radius = 10;
+    for (p <- props) {
+        switch (p) {
+            case color(c): result += name + ".setAttribute(\"fill\"," +  c + ")\n";
+        }
+    }
+    result += name + ".setAttribute(\"cx\"," +  "<defaultPos>" + ")\n";
+    result += name + ".setAttribute(\"cy\"," +  "<defaultPos>" + ")\n";
+    result += name + ".setAttribute(\"r\"," +  "<radius>" + ")\n";
+    return result;
 }
 
 str generateHTML(str scriptName) {

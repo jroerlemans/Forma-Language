@@ -18,6 +18,6 @@ import forma::Syntax;
  * Map lexical nodes to Rascal primitive types (bool, int, str)
  */
 
-Forma load((Forma)`forma`) {
-    return forma("testhoi");
+public Forma cst2ast(&T parsedFile) {
+    return implode(#Forma, parsedFile);
 }

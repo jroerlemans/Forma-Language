@@ -10,6 +10,6 @@ import forma::Syntax;
  * that represents the parsed program.
  */
 
- start[Forma] parseForma(loc filePath) {
-    return parse(#start[Forma], readFile(filePath));
+Forma parseForma(loc filePath) {
+    return parse(#start[Forma], readFile(filePath)).top;
 }

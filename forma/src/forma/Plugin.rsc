@@ -19,19 +19,19 @@ import forma::CodeGen;
  * Finally, the resulting AST is used to evaluate the well-formedness of the labour program using the check function (Check.rsc).
  */
 bool checkWellformedness(loc fil) {
-  // Parsing
-  &T resource = parseForma(fil).top;
-  // Transform the parse tree into an abstract syntax tree
-  &T ast = load(resource);
-  // Check the well-formedness of the program
-  return checkFormaConfiguration(ast);
+    return true;
+    // &T resource = parseForma(fil).top;
+    // &T ast = cst2ast(resource);
+    // return checkFormaConfiguration(ast);
 }
 
-// Generate .py string from .dbl file
+// Generate a web project files from .frm file
 str generateCode(loc fil) {
 	bool wellformed = false;
-	&T resource = parseForma(fil).top;
-	&T ast = load(resource);	
+	&T resource = parseForma(fil);
+	&T ast = cst2ast(resource);
+    print("ast:\n");
+    print(ast);
 
 	try {
 		wellformed = checkFormaConfiguration(ast);
@@ -43,9 +43,7 @@ str generateCode(loc fil) {
 	}
 }
 
-// Given a folder, create new "output files" folder
-// within the same parent directory with a .py file for each
-// well-formed .dbl file in the given folder.
+// Given a folder with .frm files, create new "output" folder with all generated web projects
 void frmToWeb(loc folder) {
 	list[loc] files = folder.ls;
 	
