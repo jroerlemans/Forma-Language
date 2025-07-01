@@ -1,5 +1,7 @@
 Circle c1 { 
-    color = "pink"
+    color = "aqua",
+    radius = 24,
+    pos = (50, 50)
 };
 
 draw c1;

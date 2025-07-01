@@ -11,10 +11,11 @@ extend lang::std::Layout;
  * You are free to change this name, but if you do so, make sure to change everywhere else to make sure the
  * plugin works accordingly.
  */
-lexical Number = [0-9]+;
+// lexical Number = [0-9]+;
 lexical Ident =  [a-zA-Z][a-zA-Z0-9]* !>> [a-zA-Z0-9];
 lexical Random = "random";
 lexical String = "\"" ![\"]* "\"";
+syntax Number = [0-9]+;
 
 start syntax Forma = forma: {Statement ";"}+ stmts ";";
 syntax Statement 
@@ -25,10 +26,11 @@ syntax Statement
   | rule: Rule;
 syntax Repeat = "repeat" Number times Ident name;
 syntax Rule = "rule";
-
+syntax Pos = pos: "(" Number x "," Number y")";
 syntax Draw = "draw" Ident name;
-// syntax Pos = "(" Number x "," Number y")";
 syntax Properties = "{" {Property ","}* "}";
 syntax Property 
-  = color: "color" "=" String color
+  = color: "color" "=" String
+  | radiusProp: "radius" "=" Number radius // For some stupid reason this cannot be named radius
+  | posProp: "pos" "=" Pos
   ;

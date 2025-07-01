@@ -15,6 +15,10 @@ data Statement
   | repeat(int times, str name)
   | rule();
 
+data Pos = pos(str x, str y);
+
 data Property
   = color(str color)
+  | radiusProp(str rad)
+  | posProp(Pos pos)
   ;

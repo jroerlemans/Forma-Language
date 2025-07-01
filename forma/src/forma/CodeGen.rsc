@@ -46,16 +46,25 @@ str generateSVGWrapper() {
 
 str generateCircle(str name, list[Property] props) {
     result = "const " + name +  " = document.createElementNS(svgNS, \"circle\")\n";
-    defaultPos = 500 / 2;
+    defaultPos = 250; // TODO: Hardcoded value should be middle of the canvas
     radius = 10;
+    xPos = defaultPos;
+    yPos = defaultPos;
+    fill = "blue";
     for (p <- props) {
         switch (p) {
-            case color(c): result += name + ".setAttribute(\"fill\"," +  c + ")\n";
+            case color(c): fill = c;
+            case radiusProp(r): radius = toInt(r);
+            case posProp(pos): {
+                xPos = toInt(pos.x);
+                yPos = toInt(pos.y);
+            }
         }
     }
-    result += name + ".setAttribute(\"cx\"," +  "<defaultPos>" + ")\n";
-    result += name + ".setAttribute(\"cy\"," +  "<defaultPos>" + ")\n";
-    result += name + ".setAttribute(\"r\"," +  "<radius>" + ")\n";
+    result += name + ".setAttribute(\"fill\", " + fill + ")\n";
+    result += name + ".setAttribute(\"r\", " +  "<radius>" + ")\n";
+    result += name + ".setAttribute(\"cx\", " +  "<xPos>" + ")\n";
+    result += name + ".setAttribute(\"cy\", " +  "<yPos>" + ")\n";
     return result;
 }
 
