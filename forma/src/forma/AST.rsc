@@ -15,7 +15,9 @@ data Statement
   | repeat(int times, str name)
   | rule();
 
-data Pos = pos(str x, str y);
+data Pos 
+  = pos(str x, str y)
+  | random();
 
 data Property
   = color(str color)

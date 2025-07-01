@@ -41,7 +41,10 @@ str generateDummyScene() {
 str generateSVGWrapper() {
     return "const svg = document.getElementById(\"canvas\");
            'const svgNS = \"http://www.w3.org/2000/svg\";
-           'svg.setAttribute(\"viewBox\", \"0 0 500 500\")\n";
+           'function getRandomNum(min, max) {
+            '   return Math.random() * (max - min) + min;
+           '}
+           'svg.setAttribute(\"viewBox\", \"0 0 500 500\");\n";
 }
 
 str generateCircle(str name, list[Property] props) {
@@ -56,15 +59,24 @@ str generateCircle(str name, list[Property] props) {
             case color(c): fill = c;
             case radiusProp(r): radius = toInt(r);
             case posProp(pos): {
-                xPos = toInt(pos.x);
-                yPos = toInt(pos.y);
+                switch (pos) {
+                    case pos(str x, str y): {
+                        result += name + ".setAttribute(\"cx\", " +  "<x>" + ")\n";
+                        result += name + ".setAttribute(\"cy\", " +  "<y>" + ")\n";
+                    }
+                    case random(): {
+                        result += name + ".setAttribute(\"cx\", getRandomNum(100, 400))\n";
+                        result += name + ".setAttribute(\"cy\", getRandomNum(100, 400))\n";
+                    }
+                }
+
             }
         }
     }
     result += name + ".setAttribute(\"fill\", " + fill + ")\n";
     result += name + ".setAttribute(\"r\", " +  "<radius>" + ")\n";
-    result += name + ".setAttribute(\"cx\", " +  "<xPos>" + ")\n";
-    result += name + ".setAttribute(\"cy\", " +  "<yPos>" + ")\n";
+    //result += name + ".setAttribute(\"cx\", " +  "<xPos>" + ")\n";
+    //result += name + ".setAttribute(\"cy\", " +  "<yPos>" + ")\n";
     return result;
 }
 

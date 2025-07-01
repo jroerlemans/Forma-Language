@@ -13,7 +13,7 @@ extend lang::std::Layout;
  */
 // lexical Number = [0-9]+;
 lexical Ident =  [a-zA-Z][a-zA-Z0-9]* !>> [a-zA-Z0-9];
-lexical Random = "random";
+//lexical Random = "random";
 lexical String = "\"" ![\"]* "\"";
 syntax Number = [0-9]+;
 
@@ -26,7 +26,7 @@ syntax Statement
   | rule: Rule;
 syntax Repeat = "repeat" Number times Ident name;
 syntax Rule = "rule";
-syntax Pos = pos: "(" Number x "," Number y")";
+syntax Pos = pos: "(" Number x "," Number y")" | random: "random";
 syntax Draw = "draw" Ident name;
 syntax Properties = "{" {Property ","}* "}";
 syntax Property 
