@@ -12,7 +12,7 @@ data Statement
   = circle(str name, list[Property] props)
   | rectangle(str name, list[Property] props)
   | draw(str name)
-  | repeat(int times, str name)
+  | repeat(str name, list[RepeatField] fields)
   | rule();
 
 data Pos 
@@ -22,5 +22,8 @@ data Pos
 data Property
   = color(str color)
   | radiusProp(str rad)
-  | posProp(Pos pos)
-  ;
+  | posProp(Pos pos);
+
+data RepeatField 
+  = shapeField(str shape) 
+  | amountField(str amount);

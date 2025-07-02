@@ -22,9 +22,16 @@ syntax Statement
   = circle: "Circle" Ident name Properties
   | rectangle: "Rectangle" Ident name Properties
   | draw: "draw" Ident name
-  | repeat: Repeat 
+  | repeat: "Repeat" Ident name "{" RepeatFields "}"
   | rule: Rule;
-syntax Repeat = "repeat" Number times Ident name;
+
+syntax RepeatFields = {RepeatField ","}*;
+
+syntax RepeatField 
+  = shapeField: "shape" "=" Ident
+  | amountField: "amount" "=" Number;
+
+//syntax Repeat = "repeat" Number times Ident name;
 syntax Rule = "rule";
 syntax Pos = pos: "(" Number x "," Number y")" | random: "random";
 syntax Draw = "draw" Ident name;

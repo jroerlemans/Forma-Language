@@ -9,14 +9,47 @@ str generate(Forma forma) {
     init = generateSVGWrapper();
 
      // Generate SVG elements for draw statements
+    map[str, str] shapes = ();    // shape name → generated JS code
+    map[str, tuple[str shape, int amount]] repeats = ();  // repeat name → (shape name, amount)
     str svgElements = "";
     str drawElements = "";
     for (stmt <- forma.stmts) {
         switch (stmt) {
-            case circle(name, props):
-                svgElements += generateCircle(name, props);
-            case draw(name):
-                drawElements += "svg.appendChild(" + name + ")\n";
+            case circle(name, props): {
+                str code = generateCircle(name, props);
+                svgElements += code;
+                shapes[name] = code;  // only for lookup purposes
+            }
+            case repeat(name, fields): {
+                str base = "";
+                int amount = 1;
+                for (f <- fields) {
+                    switch (f) {
+                        case shapeField(s): base = s;
+                        case amountField(a): amount = toInt(a);
+                    }
+                }
+                repeats[name] = <base, amount>;
+            }
+            case draw(name): {
+                if (name in shapes) {
+                    drawElements += "svg.appendChild(" + name + ");\n";
+                }
+                else if (name in repeats) {
+                    <base, amount> = repeats[name];
+                    for (i <- [0..amount]) {
+                        str inst = "<name>_<i>";
+                        drawElements += "const " + inst + " = " + base + ".cloneNode(true);\n";
+                        drawElements += inst + ".setAttribute(\"cx\", getRandomNum(50, 450));\n";
+                        drawElements += inst + ".setAttribute(\"cy\", getRandomNum(50, 450));\n";
+                        drawElements += "svg.appendChild(" + inst + ");\n";
+                    }
+                }
+                else {
+                    drawElements += "// ⚠ unknown reference: " + name + "\n";
+                }
+                //drawElements += "svg.appendChild(" + name + ")\n";
+            }
         }
     }
     return init + svgElements + drawElements;

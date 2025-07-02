@@ -10,5 +10,11 @@ Circle c2 {
     pos = random
 };
 
+Repeat houses {
+    shape = c1,
+    amount = 4
+};
+
 draw c1;
 draw c2;
+draw houses;
