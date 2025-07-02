@@ -23,7 +23,8 @@ syntax Statement
   | rectangle: "Rectangle" Ident name Properties
   | draw: "draw" Ident name
   | repeat: "Repeat" Ident name "{" RepeatFields "}"
-  | rule: Rule;
+  | rule: "Rule" Target Operator Expression "when" Condition
+  | ruleUni: "Rule" Target Operator Expression;
 
 syntax RepeatFields = {RepeatField ","}*;
 
@@ -39,5 +40,28 @@ syntax Properties = "{" {Property ","}* "}";
 syntax Property 
   = color: "color" "=" String
   | radiusProp: "radius" "=" Number radius // For some stupid reason this cannot be named radius
-  | posProp: "pos" "=" Pos
-  ;
+  | posProp: "pos" "=" Pos;
+
+syntax Target
+  = target2: Ident "." Ident               // e.g. house.color
+  | target3: Ident "." Ident "." Ident;    // e.g. house.pos.x
+
+syntax Operator 
+  = eq: "=" 
+  | addEq: "+=" 
+  | subEq: "-=";
+
+syntax Expression 
+  = strExpr: String 
+  | intExpr: Number 
+  | refExpr: Ident;
+
+syntax Condition = condition: Target RelOp Expression;
+
+syntax RelOp
+  = gt: "\>"
+  | lt: "\<"
+  | ge: "\>="
+  | le: "\<="
+  | eq: "=="
+  | ne: "!=";

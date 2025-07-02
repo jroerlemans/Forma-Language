@@ -18,3 +18,6 @@ Repeat houses {
 draw c1;
 draw c2;
 draw houses;
+
+Rule house.pos.x += 100;
+Rule house.color = blue when house.pos.x > 100;

@@ -32,3 +32,10 @@ const houses_3 = c1.cloneNode(true);
 houses_3.setAttribute("cx", getRandomNum(50, 450));
 houses_3.setAttribute("cy", getRandomNum(50, 450));
 svg.appendChild(houses_3);
+
+//house pos x;
+    
+//if (house color null) {
+//
+//}
+    

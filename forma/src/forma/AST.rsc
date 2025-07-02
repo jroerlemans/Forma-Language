@@ -1,6 +1,8 @@
 module forma::AST
 extend lang::std::Id;
 
+import Prelude;
+
 /*
  * Define the Abstract Syntax for LaBouR
  * - Hint: make sure there is an almost one-to-one correspondence with the grammar in Syntax.rsc
@@ -13,7 +15,8 @@ data Statement
   | rectangle(str name, list[Property] props)
   | draw(str name)
   | repeat(str name, list[RepeatField] fields)
-  | rule();
+  | rule(Target target, str op, Expression exp, Condition condition)
+  | ruleUni(Target target, str op, Expression exp);
 
 data Pos 
   = pos(str x, str y)
@@ -27,3 +30,14 @@ data Property
 data RepeatField 
   = shapeField(str shape) 
   | amountField(str amount);
+
+data Target
+  = target2(str base, str field)
+  | target3(str base, str field, str subfield);
+
+data Expression
+  = strExpr(str val)
+  | intExpr(str val)
+  | refExpr(str name);
+
+data Condition = condition(Target left, str op, Expression right);

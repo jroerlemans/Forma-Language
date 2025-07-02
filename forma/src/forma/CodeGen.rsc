@@ -13,6 +13,7 @@ str generate(Forma forma) {
     map[str, tuple[str shape, int amount]] repeats = ();  // repeat name → (shape name, amount)
     str svgElements = "";
     str drawElements = "";
+    str addRules = "";
     for (stmt <- forma.stmts) {
         switch (stmt) {
             case circle(name, props): {
@@ -46,14 +47,46 @@ str generate(Forma forma) {
                     }
                 }
                 else {
-                    drawElements += "// ⚠ unknown reference: " + name + "\n";
+                    drawElements += "// unknown reference: " + name + "\n";
                 }
                 //drawElements += "svg.appendChild(" + name + ")\n";
             }
+            case rule(t, op, e, c): {
+                addRules += generateConditionalRule(t, op, e, c);
+            }
+            case ruleUni(t, op, e): {
+                addRules += generateUnconditionalRule(t, op, e);
+            }
         }
     }
-    return init + svgElements + drawElements;
+    return init + svgElements + drawElements + addRules;
 }
+
+str generateUnconditionalRule(Target t, str op, Expression e) {
+    <obj, field, subfield> = getTargetObject(t);
+
+    return "
+    '//<obj> <field> <subfield>;
+    ";
+}
+
+str generateConditionalRule(Target t, str op, Expression e, Condition c) {
+    <obj, field, subfield> = getTargetObject(t);
+    return "
+    '//if (<obj> <field> <subfield>) {
+    '//
+    '//}
+    ";
+}
+
+tuple[str base, str field, str subfield] getTargetObject(Target t) {
+    switch (t) {
+        case target2(str base, str field): return <base, field, "null">;
+        case target3(str base, str field, str subfield): return <base, field, subfield>;
+        default: return <"error", "error", "error">;
+    }
+}
+
 
 str generateDummyScene() {
     return "
