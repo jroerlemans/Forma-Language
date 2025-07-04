@@ -1,7 +1,20 @@
 const svg = document.getElementById("canvas");
 const svgNS = "http://www.w3.org/2000/svg";
+WIDTH = 500;
+HEIGHT = 500;
 function getRandomNum(min, max) {
    return Math.random() * (max - min) + min;
+}
+function getRandomPos() {
+   return new Pos(getRandomNum(0, WIDTH), getRandomNum(0, HEIGHT));
+}
+function getRandomColor() {
+  var letters = "0123456789ABCDEF";
+  var color = "#";
+  for (var i = 0; i < 6; i++) {
+    color += letters[Math.floor(Math.random() * 16)];
+  }
+  return color;
 }
 svg.setAttribute("viewBox", "0 0 500 500");
 
@@ -17,22 +30,22 @@ class Generatorc1 {
    constructor() {
        this.svg = document.createElementNS(svgNS, "circle")
        svg.appendChild(this.svg)
-       this.setcolor("green")
+       this.setcolor("random")
        this.setpos("random")
-       this.setradius(24)
+       this.setradius("random")
    }
     
    setcolor(color) {
-       this.color = color
-       this.svg.setAttribute("fill", color)
+       this.color = color ===  "random" ? getRandomColor() : color
+       this.svg.setAttribute("fill", this.color)
    }
    getcolor() {
        return this.color; 
    }
     
    setradius(radius) {
-       this.radius = radius
-       this.svg.setAttribute("r", radius)
+       this.radius = radius === "random" ? getRandomNum(1, 30) : radius
+       this.svg.setAttribute("r", this.radius)
    }
    getradius() {
        return this.radius;
@@ -41,8 +54,9 @@ class Generatorc1 {
    setpos(pos) {
        this.pos = pos
        if (this.pos === "random") {
-           this.svg.setAttribute("cy", getRandomNum(100, 400))
-           this.svg.setAttribute("cx", getRandomNum(100, 400))
+           this.pos = getRandomPos();
+           this.svg.setAttribute("cy", this.pos.x)
+           this.svg.setAttribute("cx", this.pos.y)
        } else {
            this.svg.setAttribute("cy", this.pos.x)
            this.svg.setAttribute("cx", this.pos.y)
@@ -58,101 +72,14 @@ class Generatorc1 {
     
 }
 c1 = []
-    
-class Generatorc2 {
-    
-   constructor() {
-       this.svg = document.createElementNS(svgNS, "circle")
-       svg.appendChild(this.svg)
-       this.setcolor("red")
-       this.setpos("random")
-       this.setradius(30)
-   }
-    
-   setcolor(color) {
-       this.color = color
-       this.svg.setAttribute("fill", color)
-   }
-   getcolor() {
-       return this.color; 
-   }
-    
-   setradius(radius) {
-       this.radius = radius
-       this.svg.setAttribute("r", radius)
-   }
-   getradius() {
-       return this.radius;
-   }
-    
-   setpos(pos) {
-       this.pos = pos
-       if (this.pos === "random") {
-           this.svg.setAttribute("cy", getRandomNum(100, 400))
-           this.svg.setAttribute("cx", getRandomNum(100, 400))
-       } else {
-           this.svg.setAttribute("cy", this.pos.x)
-           this.svg.setAttribute("cx", this.pos.y)
-       }
-   }
-   getpos() {
-       return this.pos;
-   }
-    
-   create() {
-       svg.appendChild(this.svg)
-   }
-    
-}
-c2 = []
-    
-class Generatorc3 {
-    
-   constructor() {
-       this.svg = document.createElementNS(svgNS, "circle")
-       svg.appendChild(this.svg)
-       this.setcolor("red")
-       this.setpos("random")
-       this.setradius(30)
-   }
-    
-   setcolor(color) {
-       this.color = color
-       this.svg.setAttribute("fill", color)
-   }
-   getcolor() {
-       return this.color; 
-   }
-    
-   setradius(radius) {
-       this.radius = radius
-       this.svg.setAttribute("r", radius)
-   }
-   getradius() {
-       return this.radius;
-   }
-    
-   setpos(pos) {
-       this.pos = pos
-       if (this.pos === "random") {
-           this.svg.setAttribute("cy", getRandomNum(100, 400))
-           this.svg.setAttribute("cx", getRandomNum(100, 400))
-       } else {
-           this.svg.setAttribute("cy", this.pos.x)
-           this.svg.setAttribute("cx", this.pos.y)
-       }
-   }
-   getpos() {
-       return this.pos;
-   }
-    
-   create() {
-       svg.appendChild(this.svg)
-   }
-    
-}
-c3 = []
-    houses = [];
+    // Cannot copy unknown shape: c2
+houses = [];
+houses.push(new Generatorc1())
+houses.push(new Generatorc1())
+houses.push(new Generatorc1())
+houses.push(new Generatorc1())
+houses.push(new Generatorc1())
+houses.push(new Generatorc1())
 houses.push(new Generatorc1())
 houses.push(new Generatorc1())
 houses.push(new Generatorc1())
@@ -163,29 +90,50 @@ villas.push(new Generatorc1())
 villas.push(new Generatorc1())
 villas.push(new Generatorc1())
 villas.push(new Generatorc1())
+villas.push(new Generatorc1())
+villas.push(new Generatorc1())
+villas.push(new Generatorc1())
+villas.push(new Generatorc1())
+villas.push(new Generatorc1())
+villas.push(new Generatorc1())
 c1.push(...villas);
 mansions = [];
 mansions.push(new Generatorc1())
 mansions.push(new Generatorc1())
 mansions.push(new Generatorc1())
 mansions.push(new Generatorc1())
+mansions.push(new Generatorc1())
+mansions.push(new Generatorc1())
+mansions.push(new Generatorc1())
+mansions.push(new Generatorc1())
+mansions.push(new Generatorc1())
+mansions.push(new Generatorc1())
 c1.push(...mansions);
 
+fps = 60;
+fpsInterval = 1000 / fps;
+then = window.performance.now();
+startTime = then;
 function animate() {
-   // Rules
-   for (i=0; i < c1.length; i++) {
-          c1[i].setradius(c1[i].getradius() + 1);;
-   }
-
-   // Conditional rules
-   for (i=0; i < c1.length; i++) {
-      if (c1[i].getradius() > 50) {
-              c1[i].setcolor("blue");
-      }
-   }
-       
-
    requestAnimationFrame(animate);
+   now = window.performance.now();
+   elapsed = now - then;
+   if (elapsed > fpsInterval) {
+       then = now - (elapsed % fpsInterval);
+       // Rules
+       for (i=0; i < c1.length; i++) {
+              c1[i].setradius(c1[i].getradius() + 1);;
+       }
+
+       // Conditional rules
+       for (i=0; i < c1.length; i++) {
+          if (c1[i].getradius() > 50) {
+                  c1[i].setcolor("blue");
+          }
+       }
+           
+   }
+
 }
 animate();
     

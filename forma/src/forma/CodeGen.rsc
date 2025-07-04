@@ -124,14 +124,23 @@ str generate(Forma forma) {
 
 str generateAnimation(str rules, str conditionalRules) {
     return "
+    'fps = 60;
+    'fpsInterval = 1000 / fps;
+    'then = window.performance.now();
+    'startTime = then;
     'function animate() {
-    '   // Rules
-    '   <rules>
-    '
-    '   // Conditional rules
-    '   <conditionalRules>
-    '
     '   requestAnimationFrame(animate);
+    '   now = window.performance.now();
+    '   elapsed = now - then;
+    '   if (elapsed \> fpsInterval) {
+    '       then = now - (elapsed % fpsInterval);
+    '       // Rules
+    '       <rules>
+    '
+    '       // Conditional rules
+    '       <conditionalRules>
+    '   }
+    '
     '}
     'animate();
     ";
@@ -222,12 +231,26 @@ str generateDummyScene() {
 }
 
 str generateSVGWrapper() {
-    return "const svg = document.getElementById(\"canvas\");
-           'const svgNS = \"http://www.w3.org/2000/svg\";
-           'function getRandomNum(min, max) {
-            '   return Math.random() * (max - min) + min;
-           '}
-           'svg.setAttribute(\"viewBox\", \"0 0 500 500\");\n";
+    return 
+    "const svg = document.getElementById(\"canvas\");
+    'const svgNS = \"http://www.w3.org/2000/svg\";
+    'WIDTH = 500;
+    'HEIGHT = 500;
+    'function getRandomNum(min, max) {
+    '   return Math.random() * (max - min) + min;
+    '}
+    'function getRandomPos() {
+    '   return new Pos(getRandomNum(0, WIDTH), getRandomNum(0, HEIGHT));
+    '}
+    'function getRandomColor() {
+    '  var letters = \"0123456789ABCDEF\";
+    '  var color = \"#\";
+    '  for (var i = 0; i \< 6; i++) {
+    '    color += letters[Math.floor(Math.random() * 16)];
+    '  }
+    '  return color;
+    '}
+    'svg.setAttribute(\"viewBox\", \"0 0 500 500\");\n";
 }
 str generatePosClass() {
     return "
@@ -242,15 +265,33 @@ str generatePosClass() {
 
 str generateCircle(str name, list[Property] props) {
     defaultPos = 250; // TODO: Hardcoded value should be middle of the canvas
-    radius = 10;
+    radius = "110";
     circlePos = "new Pos(<250>, <250>)";
     xPos = defaultPos;
     yPos = defaultPos;
     fill = "blue";
     for (p <- props) {
         switch (p) {
-            case color(c): fill = c;
-            case radiusProp(r): radius = toInt(r);
+            case color(c): {
+                switch (c) {
+                    case "random": {
+                        fill = "\"random\"";
+                    }
+                    default: {
+                        fill = c;
+                    }
+                }
+            }
+            case radiusProp(r): {
+                switch (r) {
+                    case "random": {
+                        radius ="\"random\"";
+                    }
+                    default: {
+                        radius = r;
+                    }
+                }
+            }
             case posProp(pos): {
                 switch (pos) {
                     case pos(str x, str y): {
@@ -264,7 +305,6 @@ str generateCircle(str name, list[Property] props) {
             }
         }
     }
-
 
     result = "
     'class Generator<name> {
@@ -281,8 +321,8 @@ str generateCircle(str name, list[Property] props) {
 
     result += "
     '   setcolor(color) {
-    '       this.color = color
-    '       this.svg.setAttribute(\"fill\", color)
+    '       this.color = color ===  \"random\" ? getRandomColor() : color
+    '       this.svg.setAttribute(\"fill\", this.color)
     '   }
     '   getcolor() {
     '       return this.color; 
@@ -290,8 +330,8 @@ str generateCircle(str name, list[Property] props) {
     ";
     result += "
     '   setradius(radius) {
-    '       this.radius = radius
-    '       this.svg.setAttribute(\"r\", radius)
+    '       this.radius = radius === \"random\" ? getRandomNum(1, 30) : radius
+    '       this.svg.setAttribute(\"r\", this.radius)
     '   }
     '   getradius() {
     '       return this.radius;
@@ -301,8 +341,9 @@ str generateCircle(str name, list[Property] props) {
     '   setpos(pos) {
     '       this.pos = pos
     '       if (this.pos === \"random\") {
-    '           this.svg.setAttribute(\"cy\", getRandomNum(100, 400))
-    '           this.svg.setAttribute(\"cx\", getRandomNum(100, 400))
+    '           this.pos = getRandomPos();
+    '           this.svg.setAttribute(\"cy\", this.pos.x)
+    '           this.svg.setAttribute(\"cx\", this.pos.y)
     '       } else {
     '           this.svg.setAttribute(\"cy\", this.pos.x)
     '           this.svg.setAttribute(\"cx\", this.pos.y)
@@ -334,7 +375,16 @@ str generateRectangle(str name, list[Property] props) {
     fill = "blue";
     for (p <- props) {
         switch (p) {
-            case color(c): fill = c;
+            case color(c): {
+                switch (c) {
+                    case "random": {
+                        fill = "\"random\"";
+                    }
+                    default: {
+                        fill = c;
+                    }
+                }
+            }
             case widthProp(w): width = toInt(w);
             case heightProp(h): height = toInt(h);
             case posProp(pos): {
@@ -373,7 +423,16 @@ tuple[str code, int width, int height] generateTriangle(str name, list[Property]
     fill = "blue";
     for (p <- props) {
         switch (p) {
-            case color(c): fill = c;
+            case color(c): {
+                switch (c) {
+                    case "random": {
+                        fill = "\"random\"";
+                    }
+                    default: {
+                        fill = c;
+                    }
+                }
+            }
             case widthProp(w): width = toInt(w);
             case heightProp(h): height = toInt(h);
             case posProp(pos): {

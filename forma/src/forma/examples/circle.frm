@@ -1,18 +1,12 @@
 Circle c1 { 
-    color = "green",
-    radius = 24,
-    pos = random
-};
-
-Circle c2 { 
-    color = "red",
-    radius = 30,
+    color = random,
+    radius = random,
     pos = random
 };
 
 Repeat houses {
     shape = c1,
-    amount = 4
+    amount = 10
 };
 
 Copy c2 as [c3];

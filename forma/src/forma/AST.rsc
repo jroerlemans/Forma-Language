@@ -25,8 +25,8 @@ data Pos
   | random();
 
 data Property
-  = color(str color)
-  | radiusProp(str rad)
+  = color(str val)
+  | radiusProp(str val)
   | widthProp(str w)
   | heightProp(str h)
   | posProp(Pos pos);
@@ -35,9 +35,7 @@ data RepeatField
   = shapeField(str shape) 
   | amountField(str amount);
 
-data Target
-  = target2(str base, str field)
-  | target3(str base, str field, str subfield);
+data Target = target2(str base, str field);
 
 data Expression
   = strExpr(str val)
