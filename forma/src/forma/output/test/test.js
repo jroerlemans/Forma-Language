@@ -4,7 +4,14 @@ function getRandomNum(min, max) {
    return Math.random() * (max - min) + min;
 }
 svg.setAttribute("viewBox", "0 0 500 500");
-const t1 = document.createElementNS(svgNS, "polygon")
+
+class Pos {
+   constructor(x, y) {
+       this.x = x
+       this.y = y
+    }   
+}
+    const t1 = document.createElementNS(svgNS, "polygon")
 t1.setAttribute("points", "100,100 160,100 130,60")
 t1.setAttribute("fill", "red")
 svg.appendChild(t1);

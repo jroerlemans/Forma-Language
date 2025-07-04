@@ -1,5 +1,5 @@
 Circle c1 { 
-    color = "aqua",
+    color = "green",
     radius = 24,
     pos = (50, 50)
 };

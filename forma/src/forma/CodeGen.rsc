@@ -125,14 +125,14 @@ str generate(Forma forma) {
             }
         }
     }
-    return init + svgElements + copyElements + drawElements + addRules;
+    return init + generatePosClass() + svgElements + copyElements + drawElements + addRules;
 }
 
 str generateUnconditionalRule(Target t, str op, Expression e) {
     <obj, field, subfield> = getTargetObject(t); //obj.field.subfield <- house.pos.x
 
     return "
-    '//<obj> <field> <subfield>;
+    '//<obj>.set<field>() <subfield>;
     ";
 }
 
@@ -178,11 +178,21 @@ str generateSVGWrapper() {
            '}
            'svg.setAttribute(\"viewBox\", \"0 0 500 500\");\n";
 }
+str generatePosClass() {
+    return "
+    'class Pos {
+    '   constructor(x, y) {
+    '       this.x = x
+    '       this.y = y
+    '    }   
+    '}
+    ";
+}
 
 str generateCircle(str name, list[Property] props) {
-    result = "const " + name +  " = document.createElementNS(svgNS, \"circle\")\n";
     defaultPos = 250; // TODO: Hardcoded value should be middle of the canvas
     radius = 10;
+    circlePos = "new Pos(<250>, <250>)";
     xPos = defaultPos;
     yPos = defaultPos;
     fill = "blue";
@@ -193,22 +203,63 @@ str generateCircle(str name, list[Property] props) {
             case posProp(pos): {
                 switch (pos) {
                     case pos(str x, str y): {
-                        result += name + ".setAttribute(\"cx\", " +  "<x>" + ")\n";
-                        result += name + ".setAttribute(\"cy\", " +  "<y>" + ")\n";
+                        circlePos = "new Pos(<x>, <y>)";
                     }
                     case random(): {
-                        result += name + ".setAttribute(\"cx\", getRandomNum(100, 400))\n";
-                        result += name + ".setAttribute(\"cy\", getRandomNum(100, 400))\n";
+                        circlePos = "random";
                     }
                 }
 
             }
         }
     }
-    result += name + ".setAttribute(\"fill\", " + fill + ")\n";
-    result += name + ".setAttribute(\"r\", " +  "<radius>" + ")\n";
-    //result += name + ".setAttribute(\"cx\", " +  "<xPos>" + ")\n";
-    //result += name + ".setAttribute(\"cy\", " +  "<yPos>" + ")\n";
+
+
+    result = "
+    'class Circle_<name> {
+    ";
+    result += "
+    '   constructor() {
+    '       this.svg = document.createElementNS(svgNS, \"circle\")
+    '       svg.appendChild(this.svg)
+    '       this.setcolor(<fill>)
+    '       this.setpos(<circlePos>)
+    '       this.setradius(<radius>)
+    '   }
+    "; 
+
+    result += "
+    '   setcolor(color) {
+    '       this.color = color
+    '       this.svg.setAttribute(\"fill\", color)
+    '   }
+    ";
+    result += "
+    '   setradius(radius) {
+    '       this.radius = radius
+    '       this.svg.setAttribute(\"r\", radius)
+    '   }
+    ";
+    result += "
+    '   setpos(pos) {
+    '       this.pos = pos
+    '       if (this.pos === \"random\") {
+    '           this.svg.setAttribute(\"cy\", getRandomNum(100, 400))
+    '           this.svg.setAttribute(\"cx\", getRandomNum(100, 400))
+    '       } else {
+    '           this.svg.setAttribute(\"cy\", this.pos.x)
+    '           this.svg.setAttribute(\"cx\", this.pos.y)
+    '       }
+    '   }
+    ";
+    result += "
+    '   create() {
+    '       svg.appendChild(this.svg)
+    '   }
+    ";
+    result += "
+    '}
+    ";
     return result;
 }
 

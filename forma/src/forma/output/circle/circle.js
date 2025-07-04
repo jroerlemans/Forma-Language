@@ -4,17 +4,88 @@ function getRandomNum(min, max) {
    return Math.random() * (max - min) + min;
 }
 svg.setAttribute("viewBox", "0 0 500 500");
-const c1 = document.createElementNS(svgNS, "circle")
-c1.setAttribute("cx", 50)
-c1.setAttribute("cy", 50)
-c1.setAttribute("fill", "aqua")
-c1.setAttribute("r", 24)
-const c2 = document.createElementNS(svgNS, "circle")
-c2.setAttribute("cx", getRandomNum(100, 400))
-c2.setAttribute("cy", getRandomNum(100, 400))
-c2.setAttribute("fill", "red")
-c2.setAttribute("r", 30)
-const houses_0 = c1.cloneNode(true);
+
+class Pos {
+   constructor(x, y) {
+       this.x = x
+       this.y = y
+    }   
+}
+    
+class Circle_c1 {
+    
+   constructor() {
+       this.svg = document.createElementNS(svgNS, "circle")
+       svg.appendChild(this.svg)
+       this.setcolor("green")
+       this.setpos(new Pos(50, 50))
+       this.setradius(24)
+   }
+    
+   setcolor(color) {
+       this.color = color
+       this.svg.setAttribute("fill", color)
+   }
+    
+   setradius(radius) {
+       this.radius = radius
+       this.svg.setAttribute("r", radius)
+   }
+    
+   setpos(pos) {
+       this.pos = pos
+       if (this.pos === "random") {
+           this.svg.setAttribute("cy", getRandomNum(100, 400))
+           this.svg.setAttribute("cx", getRandomNum(100, 400))
+       } else {
+           this.svg.setAttribute("cy", this.pos.x)
+           this.svg.setAttribute("cx", this.pos.y)
+       }
+   }
+    
+   create() {
+       svg.appendChild(this.svg)
+   }
+    
+}
+    
+class Circle_c2 {
+    
+   constructor() {
+       this.svg = document.createElementNS(svgNS, "circle")
+       svg.appendChild(this.svg)
+       this.setcolor("red")
+       this.setpos(random)
+       this.setradius(30)
+   }
+    
+   setcolor(color) {
+       this.color = color
+       this.svg.setAttribute("fill", color)
+   }
+    
+   setradius(radius) {
+       this.radius = radius
+       this.svg.setAttribute("r", radius)
+   }
+    
+   setpos(pos) {
+       this.pos = pos
+       if (this.pos === "random") {
+           this.svg.setAttribute("cy", getRandomNum(100, 400))
+           this.svg.setAttribute("cx", getRandomNum(100, 400))
+       } else {
+           this.svg.setAttribute("cy", this.pos.x)
+           this.svg.setAttribute("cx", this.pos.y)
+       }
+   }
+    
+   create() {
+       svg.appendChild(this.svg)
+   }
+    
+}
+    const houses_0 = c1.cloneNode(true);
 houses_0.setAttribute("cx", getRandomNum(50, 450));
 houses_0.setAttribute("cy", getRandomNum(50, 450));
 svg.appendChild(houses_0);
@@ -63,7 +134,7 @@ mansions_3.setAttribute("cx", getRandomNum(50, 450));
 mansions_3.setAttribute("cy", getRandomNum(50, 450));
 svg.appendChild(mansions_3);
 
-//house pos x;
+//house.setpos() x;
     
 //if (house color null) {
 //
