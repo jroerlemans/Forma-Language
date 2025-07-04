@@ -24,4 +24,4 @@ draw mansions;
 
 
 Rule c1.radius += 1;
-Rule house.color = blue when house.pos.x > 100;
+Rule c1.color = "blue" when c1.radius > 50;

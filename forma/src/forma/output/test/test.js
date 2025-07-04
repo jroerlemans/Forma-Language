@@ -55,7 +55,10 @@ svg.appendChild(giza_1);
 function animate() {
    // Rules
    
+
    // Conditional rules
+   
+
    requestAnimationFrame(animate);
 }
 animate();

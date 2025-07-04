@@ -13,7 +13,7 @@ extend lang::std::Layout;
  */
 // lexical Number = [0-9]+;
 lexical Ident =  [a-zA-Z][a-zA-Z0-9]* !>> [a-zA-Z0-9];
-//lexical Random = "random";
+lexical Random = "random";
 lexical String = "\"" ![\"]* "\"";
 syntax Number = [0-9]+;
 
@@ -58,7 +58,8 @@ syntax Operator
 syntax Expression 
   = strExpr: String 
   | intExpr: Number 
-  | refExpr: Ident;
+  | refExpr: Ident
+  | random: Random;
 
 syntax Condition = condition: Target RelOp Expression;
 

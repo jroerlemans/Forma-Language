@@ -173,11 +173,18 @@ c1.push(...mansions);
 
 function animate() {
    // Rules
-   
    for (i=0; i < c1.length; i++) {
-       c1[i].setradius(c1[i].getradius() + 1);
+          c1[i].setradius(c1[i].getradius() + 1);;
    }
+
    // Conditional rules
+   for (i=0; i < c1.length; i++) {
+      if (c1[i].getradius() > 50) {
+              c1[i].setcolor("blue");
+      }
+   }
+       
+
    requestAnimationFrame(animate);
 }
 animate();

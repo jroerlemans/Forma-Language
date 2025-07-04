@@ -127,7 +127,10 @@ str generateAnimation(str rules, str conditionalRules) {
     'function animate() {
     '   // Rules
     '   <rules>
+    '
     '   // Conditional rules
+    '   <conditionalRules>
+    '
     '   requestAnimationFrame(animate);
     '}
     'animate();
@@ -135,25 +138,63 @@ str generateAnimation(str rules, str conditionalRules) {
 }
 
 str generateUnconditionalRule(Target t, str op, Expression e) {
-    <obj, field, subfield> = getTargetObject(t); //obj.field.subfield <- house.pos.x
+    <obj, field, subfield> = getTargetObject(t);
 
-    switch (e) {
-        case intExpr(ie): return  "
-        'for (i=0; i \< <obj>.length; i++) {
-        '    <obj>[i].set<field>(<obj>[i].get<field>() + <ie>);
-        '}";
-    }
-    return "";
+    return 
+    "for (i=0; i \< <obj>.length; i++) {
+    '   <generateRuleUpdate(t, op, e)>;
+    '}";
 }
 
 str generateConditionalRule(Target t, str op, Expression e, Condition c) {
-    <obj, field, subfield> = getTargetObject(t);
-    return "
-    '//if (<obj> <field> <subfield>) {
-    '//
-    '//}
+    <obj, field, subfield> = getTargetObject(c.left);
+    return 
+    "for (i=0; i \< <obj>.length; i++) {
+    '   if (<obj>[i].get<field>() <c.op> <evalExpression(c.right)>) {
+    '       <generateRuleUpdate(t, op, e)>
+    '   }
+    '}
     ";
 }
+
+str generateRuleUpdate(Target t, str op, Expression e) {
+    <obj, field, subfield> = getTargetObject(t);
+
+    // TODO create an ast check that verifies whether the expression corresponds to the field 
+    // i.e. color cannot be a number
+    str newValue = "";
+    if (e is random) {
+        newValue = "\"random\"";
+    } else {
+        // logic below looks complicated. But since position is a class and in js there is no operation overloading, we cant simply use the operator string and need to make a distinction here.
+        if (op == "=") {
+            newValue = "<evalExpression(e)>";
+        } else if (op == "+=") {
+            switch (field) {
+                case "pos": newValue = "<obj>[i].get<field>().add(<evalExpression(e)>)";
+                case "radius": newValue = "<obj>[i].get<field>() + <evalExpression(e)>";
+            }
+        } else {
+            switch (field) {
+                case "pos": newValue = "<obj>[i].get<field>().sub(<evalExpression(e)>)";
+                case "radius": newValue = "<obj>[i].get<field>() - <evalExpression(e)>";
+            }
+        }
+    }
+
+    return "    <obj>[i].set<field>(<newValue>);";
+}
+
+str evalExpression(Expression e) {
+    switch (e) {
+        case intExpr(val): return  "<val>";
+        case strExpr(val): return  "<val>";
+        case refExpr(val): return  "<val>";
+        case random(): return  "\"random\"";
+        default: throw "Expression could not be evaluated";
+    }
+}
+
 
 tuple[str base, str field, str subfield] getTargetObject(Target t) {
     switch (t) {
