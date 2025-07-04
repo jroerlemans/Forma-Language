@@ -15,9 +15,12 @@ Repeat houses {
     amount = 4
 };
 
-draw c1;
-draw c2;
+Copy houses as [villas, mansions];
+
 draw houses;
+draw villas;
+draw mansions;
+
 
 Rule house.pos.x += 100;
 Rule house.color = blue when house.pos.x > 100;

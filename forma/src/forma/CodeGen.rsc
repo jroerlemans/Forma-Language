@@ -13,13 +13,19 @@ str generate(Forma forma) {
     map[str, tuple[str shape, int amount]] repeats = ();  // repeat name → (shape name, amount)
     str svgElements = "";
     str drawElements = "";
+    str copyElements = "";
     str addRules = "";
     for (stmt <- forma.stmts) {
         switch (stmt) {
             case circle(name, props): {
                 str code = generateCircle(name, props);
                 svgElements += code;
-                shapes[name] = code;  // only for lookup purposes
+                shapes[name] = "circle";  // changed to just a set, no lookup needed.
+            }
+            case rectangle(name, props): {
+                str code = generateRectangle(name, props);
+                svgElements += code;
+                shapes[name] = "rect";  // changed to just a set, no lookup needed.
             }
             case repeat(name, fields): {
                 str base = "";
@@ -32,18 +38,41 @@ str generate(Forma forma) {
                 }
                 repeats[name] = <base, amount>;
             }
+            case copy(from, destList): {
+                if (from in shapes) {
+                    for (i <- index(destList)) {
+                        str t = destList[i];
+                        str code = generateCopy(t, from);
+                        copyElements += code;
+                        shapes[t] = shapes[from];
+                    }
+                } else if (from in repeats) {
+                    for (i <- index(destList)) {
+                        str t = destList[i];
+                        repeats[t] = repeats[from];
+                    }
+                } else {
+                    copyElements += "// Cannot copy unknown shape: " + from + "\n";
+                }
+            }
             case draw(name): {
                 if (name in shapes) {
                     drawElements += "svg.appendChild(" + name + ");\n";
                 }
                 else if (name in repeats) {
                     <base, amount> = repeats[name];
-                    for (i <- [0..amount]) {
-                        str inst = "<name>_<i>";
-                        drawElements += "const " + inst + " = " + base + ".cloneNode(true);\n";
-                        drawElements += inst + ".setAttribute(\"cx\", getRandomNum(50, 450));\n";
-                        drawElements += inst + ".setAttribute(\"cy\", getRandomNum(50, 450));\n";
-                        drawElements += "svg.appendChild(" + inst + ");\n";
+                    if (shapes[base] == "triangle") {
+                        drawElements += "Not implemented yet";
+                    } else {
+                        str xA = shapes[base] == "circle" ? "cx" : "x";
+                        str yA = shapes[base] == "circle" ? "cy" : "y";
+                        for (i <- [0..amount]) {
+                            str inst = "<name>_<i>";
+                            drawElements += "const " + inst + " = " + base + ".cloneNode(true);\n";
+                            drawElements += inst + ".setAttribute(\"" + xA + "\", getRandomNum(50, 450));\n";
+                            drawElements += inst + ".setAttribute(\"" + yA + "\", getRandomNum(50, 450));\n";
+                            drawElements += "svg.appendChild(" + inst + ");\n";
+                        }
                     }
                 }
                 else {
@@ -59,7 +88,7 @@ str generate(Forma forma) {
             }
         }
     }
-    return init + svgElements + drawElements + addRules;
+    return init + svgElements + copyElements + drawElements + addRules;
 }
 
 str generateUnconditionalRule(Target t, str op, Expression e) {
@@ -143,6 +172,50 @@ str generateCircle(str name, list[Property] props) {
     result += name + ".setAttribute(\"r\", " +  "<radius>" + ")\n";
     //result += name + ".setAttribute(\"cx\", " +  "<xPos>" + ")\n";
     //result += name + ".setAttribute(\"cy\", " +  "<yPos>" + ")\n";
+    return result;
+}
+
+str generateRectangle(str name, list[Property] props) {
+    result = "const " + name +  " = document.createElementNS(svgNS, \"rect\")\n";
+    defaultPos = 250; // TODO: Hardcoded value should be middle of the canvas
+    width = 10;
+    height = 10;
+    xPos = defaultPos;
+    yPos = defaultPos;
+    fill = "blue";
+    for (p <- props) {
+        switch (p) {
+            case color(c): fill = c;
+            case widthProp(w): width = toInt(w);
+            case heightProp(h): height = toInt(h);
+            case posProp(pos): {
+                switch (pos) {
+                    case pos(str x, str y): {
+                        result += name + ".setAttribute(\"x\", " +  "<x>" + ")\n";
+                        result += name + ".setAttribute(\"y\", " +  "<y>" + ")\n";
+                    }
+                    case random(): {
+                        result += name + ".setAttribute(\"x\", getRandomNum(100, 400))\n";
+                        result += name + ".setAttribute(\"y\", getRandomNum(100, 400))\n";
+                    }
+                }
+
+            }
+        }
+    }
+    result += name + ".setAttribute(\"fill\", " + fill + ")\n";
+    result += name + ".setAttribute(\"width\", " +  "<width>" + ")\n";
+    result += name + ".setAttribute(\"height\", " +  "<height>" + ")\n";
+    //result += name + ".setAttribute(\"cx\", " +  "<xPos>" + ")\n";
+    //result += name + ".setAttribute(\"cy\", " +  "<yPos>" + ")\n";
+    return result;
+}
+
+str generateCopy(str t, str from) {
+    result = "";
+    result += "const " + t + " = " + from + ".cloneNode(true);\n";
+    result += t + ".setAttribute(\"cx\", getRandomNum(50, 450));\n";
+    result += t + ".setAttribute(\"cy\", getRandomNum(50, 450));\n";
     return result;
 }
 

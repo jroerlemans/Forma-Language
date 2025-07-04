@@ -16,7 +16,8 @@ data Statement
   | draw(str name)
   | repeat(str name, list[RepeatField] fields)
   | rule(Target target, str op, Expression exp, Condition condition)
-  | ruleUni(Target target, str op, Expression exp);
+  | ruleUni(Target target, str op, Expression exp)
+  | copy(str from, list[str] to);
 
 data Pos 
   = pos(str x, str y)
@@ -25,6 +26,8 @@ data Pos
 data Property
   = color(str color)
   | radiusProp(str rad)
+  | widthProp(str w)
+  | heightProp(str h)
   | posProp(Pos pos);
 
 data RepeatField 
