@@ -9,7 +9,7 @@ str generate(Forma forma) {
     init = generateSVGWrapper();
 
      // Generate SVG elements for draw statements
-    map[str, str] shapes = ();    // shape name → generated JS code
+    map[str, tuple[str shape,  list[Property] props]] shapes = ();    // shape name → generated JS code
     map[str, tuple[str shape, int amount]] repeats = ();  // repeat name → (shape name, amount)
     map[str, tuple[int width, int height]] triangleDims = ();
     str svgElements = "";
@@ -21,17 +21,17 @@ str generate(Forma forma) {
             case circle(name, props): {
                 str code = generateCircle(name, props);
                 svgElements += code;
-                shapes[name] = "circle";  // changed to just a set, no lookup needed.
+                shapes[name] = <"circle", props>;  // changed to just a set, no lookup needed.
             }
             case rectangle(name, props): {
                 str code = generateRectangle(name, props);
                 svgElements += code;
-                shapes[name] = "rect";  // changed to just a set, no lookup needed.
+                shapes[name] = <"rect", props>;  // changed to just a set, no lookup needed.
             }
             case triangle(name, props): {
                 <code, w, h> = generateTriangle(name, props);
                 svgElements += code;
-                shapes[name] = "triangle";
+                shapes[name] = <"triangle", props>;
                 triangleDims[name] = <w,h>;
             }
             case repeat(name, fields): {
@@ -49,7 +49,7 @@ str generate(Forma forma) {
                 if (from in shapes) {
                     for (i <- index(destList)) {
                         str t = destList[i];
-                        if (shapes[from] == "triangle") {
+                        if (shapes[from].shape == "triangle") {
                             <w, h> = triangleDims[from];
                             copyElements += "const " + t + " = " + from + ".cloneNode(true);\n";
                             copyElements += "let <t>_px = Math.floor(getRandomNum(50, 450));\n";
@@ -62,12 +62,7 @@ str generate(Forma forma) {
 
                             triangleDims[t] = triangleDims[from];
                         } else {
-                            str xA = shapes[from] == "circle" ? "cx" : "x";
-                            str yA = shapes[from] == "circle" ? "cy" : "y";
-
-                            copyElements += "const " + t + " = " + from + ".cloneNode(true);\n";
-                            copyElements += t + ".setAttribute(\"" + xA + "\", getRandomNum(50, 450));\n";
-                            copyElements += t + ".setAttribute(\"" + yA + "\", getRandomNum(50, 450));\n";
+                            svgElements += generateCircle(t, shapes[from].props);
                         }
                         shapes[t] = shapes[from];
                     }
@@ -82,11 +77,12 @@ str generate(Forma forma) {
             }
             case draw(name): {
                 if (name in shapes) {
-                    drawElements += "svg.appendChild(" + name + ");\n";
+                    drawElements += "<name>.append(new Generator<name>())\n";
+                    // drawElements += "svg.appendChild(" + name + ");\n";
                 }
                 else if (name in repeats) {
                     <base, amount> = repeats[name];
-                    if (shapes[base] == "triangle") {
+                    if (shapes[base].shape == "triangle") {
                         <w, h> = triangleDims[base];
                         for (i <- [0..amount]) {
                             str inst = "<name>_<i>";
@@ -101,14 +97,9 @@ str generate(Forma forma) {
                             drawElements += "svg.appendChild(" + inst + ");\n";
                         }
                     } else {
-                        str xA = shapes[base] == "circle" ? "cx" : "x";
-                        str yA = shapes[base] == "circle" ? "cy" : "y";
+                        drawElements += "<name> = [];\n";
                         for (i <- [0..amount]) {
-                            str inst = "<name>_<i>";
-                            drawElements += "const " + inst + " = " + base + ".cloneNode(true);\n";
-                            drawElements += inst + ".setAttribute(\"" + xA + "\", getRandomNum(50, 450));\n";
-                            drawElements += inst + ".setAttribute(\"" + yA + "\", getRandomNum(50, 450));\n";
-                            drawElements += "svg.appendChild(" + inst + ");\n";
+                            drawElements += "<name>.append(new Generator<base>())\n";
                         }
                     }
                 }
@@ -216,7 +207,7 @@ str generateCircle(str name, list[Property] props) {
 
 
     result = "
-    'class Circle_<name> {
+    'class Generator<name> {
     ";
     result += "
     '   constructor() {
@@ -259,6 +250,7 @@ str generateCircle(str name, list[Property] props) {
     ";
     result += "
     '}
+    '<name> = []
     ";
     return result;
 }

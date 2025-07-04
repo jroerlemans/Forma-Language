@@ -15,6 +15,7 @@ Repeat houses {
     amount = 4
 };
 
+Copy c2 as [c3];
 Copy houses as [villas, mansions];
 
 draw houses;
