@@ -13,15 +13,32 @@ r1.setAttribute("height", 40)
 const t1 = document.createElementNS(svgNS, "polygon")
 t1.setAttribute("points", "100,100 160,100 130,60")
 t1.setAttribute("fill", "red")
-const t2 = document.createElementNS(svgNS, "polygon")
-let px = Math.floor(getRandomNum(50, 450))
-let py = Math.floor(getRandomNum(50, 450))
-let x2 = px + 100
-let y2 = py
-let x3 = (px + x2) / 2
-let y3 = py - 50
-t2.setAttribute("points", `${px},${py} ${x2},${y2} ${x3},${y3}`)
-t2.setAttribute("fill", "red")
 svg.appendChild(t1);
 svg.appendChild(r1);
-svg.appendChild(t2);
+const pyramids_0 = t1.cloneNode(true);
+let pyramids_0_px = Math.floor(getRandomNum(50, 450));
+let pyramids_0_py = Math.floor(getRandomNum(50, 450));
+let pyramids_0_x2 = pyramids_0_px + 60;
+let pyramids_0_y2 = pyramids_0_py;
+let pyramids_0_x3 = (pyramids_0_px + pyramids_0_x2) / 2;
+let pyramids_0_y3 = pyramids_0_py - 40;
+pyramids_0.setAttribute("points", `${pyramids_0_px},${pyramids_0_py} ${pyramids_0_x2},${pyramids_0_y2} ${pyramids_0_x3},${pyramids_0_y3}`)
+svg.appendChild(pyramids_0);
+const pyramids_1 = t1.cloneNode(true);
+let pyramids_1_px = Math.floor(getRandomNum(50, 450));
+let pyramids_1_py = Math.floor(getRandomNum(50, 450));
+let pyramids_1_x2 = pyramids_1_px + 60;
+let pyramids_1_y2 = pyramids_1_py;
+let pyramids_1_x3 = (pyramids_1_px + pyramids_1_x2) / 2;
+let pyramids_1_y3 = pyramids_1_py - 40;
+pyramids_1.setAttribute("points", `${pyramids_1_px},${pyramids_1_py} ${pyramids_1_x2},${pyramids_1_y2} ${pyramids_1_x3},${pyramids_1_y3}`)
+svg.appendChild(pyramids_1);
+const pyramids_2 = t1.cloneNode(true);
+let pyramids_2_px = Math.floor(getRandomNum(50, 450));
+let pyramids_2_py = Math.floor(getRandomNum(50, 450));
+let pyramids_2_x2 = pyramids_2_px + 60;
+let pyramids_2_y2 = pyramids_2_py;
+let pyramids_2_x3 = (pyramids_2_px + pyramids_2_x2) / 2;
+let pyramids_2_y3 = pyramids_2_py - 40;
+pyramids_2.setAttribute("points", `${pyramids_2_px},${pyramids_2_py} ${pyramids_2_x2},${pyramids_2_y2} ${pyramids_2_x3},${pyramids_2_y3}`)
+svg.appendChild(pyramids_2);

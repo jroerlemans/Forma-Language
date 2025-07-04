@@ -11,6 +11,7 @@ str generate(Forma forma) {
      // Generate SVG elements for draw statements
     map[str, str] shapes = ();    // shape name → generated JS code
     map[str, tuple[str shape, int amount]] repeats = ();  // repeat name → (shape name, amount)
+    map[str, tuple[int width, int height]] triangleDims = ();
     str svgElements = "";
     str drawElements = "";
     str copyElements = "";
@@ -28,9 +29,10 @@ str generate(Forma forma) {
                 shapes[name] = "rect";  // changed to just a set, no lookup needed.
             }
             case triangle(name, props): {
-                str code = generateTriangle(name, props);
+                <code, w, h> = generateTriangle(name, props);
                 svgElements += code;
                 shapes[name] = "triangle";
+                triangleDims[name] = <w,h>;
             }
             case repeat(name, fields): {
                 str base = "";
@@ -67,7 +69,19 @@ str generate(Forma forma) {
                 else if (name in repeats) {
                     <base, amount> = repeats[name];
                     if (shapes[base] == "triangle") {
-                        drawElements += "Not implemented yet";
+                        <w, h> = triangleDims[base];
+                        for (i <- [0..amount]) {
+                            str inst = "<name>_<i>";
+                            drawElements += "const " + inst + " = " + base + ".cloneNode(true);\n";
+                            drawElements += "let <inst>_px = Math.floor(getRandomNum(50, 450));\n";
+                            drawElements += "let <inst>_py = Math.floor(getRandomNum(50, 450));\n";
+                            drawElements += "let <inst>_x2 = <inst>_px + " + "<w>" + ";\n";
+                            drawElements += "let <inst>_y2 = <inst>_py;\n";
+                            drawElements += "let <inst>_x3 = (<inst>_px + <inst>_x2) / 2;\n";
+                            drawElements += "let <inst>_y3 = <inst>_py - " + "<h>" + ";\n";
+                            drawElements += inst + ".setAttribute(\"points\", `${<inst>_px},${<inst>_py} ${<inst>_x2},${<inst>_y2} ${<inst>_x3},${<inst>_y3}`)\n";
+                            drawElements += "svg.appendChild(" + inst + ");\n";
+                        }
                     } else {
                         str xA = shapes[base] == "circle" ? "cx" : "x";
                         str yA = shapes[base] == "circle" ? "cy" : "y";
@@ -97,7 +111,7 @@ str generate(Forma forma) {
 }
 
 str generateUnconditionalRule(Target t, str op, Expression e) {
-    <obj, field, subfield> = getTargetObject(t);
+    <obj, field, subfield> = getTargetObject(t); //obj.field.subfield <- house.pos.x
 
     return "
     '//<obj> <field> <subfield>;
@@ -216,7 +230,7 @@ str generateRectangle(str name, list[Property] props) {
     return result;
 }
 
-str generateTriangle(str name, list[Property] props) {
+tuple[str code, int width, int height] generateTriangle(str name, list[Property] props) {
     result = "const " + name +  " = document.createElementNS(svgNS, \"polygon\")\n";
     x1 = 10;
     y1 = 10;
@@ -260,7 +274,7 @@ str generateTriangle(str name, list[Property] props) {
     result += name + ".setAttribute(\"fill\", " + fill + ")\n";
     //result += name + ".setAttribute(\"cx\", " +  "<xPos>" + ")\n";
     //result += name + ".setAttribute(\"cy\", " +  "<yPos>" + ")\n";
-    return result;
+    return <result, width, height>;
 }
 
 str generateCopy(str t, str from) {

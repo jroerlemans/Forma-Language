@@ -12,13 +12,11 @@ Triangle t1 {
     pos = (100, 100)
 };
 
-Triangle t2 {
-    color = "red",
-    width = 100,
-    height = 50,
-    pos = random
+Repeat pyramids {
+    shape = t1,
+    amount = 3
 };
 
 draw t1;
 draw r1;
-draw t2;
+draw pyramids;
