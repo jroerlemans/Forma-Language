@@ -35,9 +35,7 @@ data RepeatField
   = shapeField(str shape) 
   | amountField(str amount);
 
-data Target
-  = target2(str base, str field)
-  | target3(str base, str field, str subfield);
+data Target = target2(str base, str field);
 
 data Expression
   = strExpr(str val)

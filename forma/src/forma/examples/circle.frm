@@ -6,7 +6,7 @@ Circle c1 {
 
 Repeat houses {
     shape = c1,
-    amount = 4
+    amount = 10
 };
 
 Copy c2 as [c3];
