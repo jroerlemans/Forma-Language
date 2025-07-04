@@ -1,9 +1,3 @@
-Rectangle r1 {
-  color = "green",
-  width = 80,
-  height = 40,
-  pos = (100, 200)
-};
 
 Triangle t1 {
     color = "red",
@@ -14,9 +8,11 @@ Triangle t1 {
 
 Repeat pyramids {
     shape = t1,
-    amount = 3
+    amount = 2
 };
 
+Copy pyramids as [giza, farao];
+
 draw t1;
-draw r1;
 draw pyramids;
+draw giza;

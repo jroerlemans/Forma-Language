@@ -49,8 +49,26 @@ str generate(Forma forma) {
                 if (from in shapes) {
                     for (i <- index(destList)) {
                         str t = destList[i];
-                        str code = generateCopy(t, from);
-                        copyElements += code;
+                        if (shapes[from] == "triangle") {
+                            <w, h> = triangleDims[from];
+                            copyElements += "const " + t + " = " + from + ".cloneNode(true);\n";
+                            copyElements += "let <t>_px = Math.floor(getRandomNum(50, 450));\n";
+                            copyElements += "let <t>_py = Math.floor(getRandomNum(50, 450));\n";
+                            copyElements += "let <t>_x2 = <t>_px + " + "<w>" + ";\n";
+                            copyElements += "let <t>_y2 = <t>_py;\n";
+                            copyElements += "let <t>_x3 = (<t>_px + <t>_x2) / 2;\n";
+                            copyElements += "let <t>_y3 = <t>_py - " + "<h>" + ";\n";
+                            copyElements += t + ".setAttribute(\"points\", `${<t>_px},${<t>_py} ${<t>_x2},${<t>_y2} ${<t>_x3},${<t>_y3}`)\n";
+
+                            triangleDims[t] = triangleDims[from];
+                        } else {
+                            str xA = shapes[from] == "circle" ? "cx" : "x";
+                            str yA = shapes[from] == "circle" ? "cy" : "y";
+
+                            copyElements += "const " + t + " = " + from + ".cloneNode(true);\n";
+                            copyElements += t + ".setAttribute(\"" + xA + "\", getRandomNum(50, 450));\n";
+                            copyElements += t + ".setAttribute(\"" + yA + "\", getRandomNum(50, 450));\n";
+                        }
                         shapes[t] = shapes[from];
                     }
                 } else if (from in repeats) {
@@ -277,7 +295,7 @@ tuple[str code, int width, int height] generateTriangle(str name, list[Property]
     return <result, width, height>;
 }
 
-str generateCopy(str t, str from) {
+str generateCopy(str t, str from, str shape, map[str, tuple[int width, int height]] triangles) {
     result = "";
     result += "const " + t + " = " + from + ".cloneNode(true);\n";
     result += t + ".setAttribute(\"cx\", getRandomNum(50, 450));\n";
