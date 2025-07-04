@@ -21,6 +21,7 @@ start syntax Forma = forma: {Statement ";"}+ stmts ";";
 syntax Statement 
   = circle: "Circle" Ident name Properties
   | rectangle: "Rectangle" Ident name Properties
+  | triangle: "Triangle" Ident name Properties
   | draw: "draw" Ident name
   | repeat: "Repeat" Ident name "{" RepeatFields "}"
   | rule: "Rule" Target Operator Expression "when" Condition

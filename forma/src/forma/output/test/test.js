@@ -10,16 +10,18 @@ r1.setAttribute("y", 200)
 r1.setAttribute("fill", "green")
 r1.setAttribute("width", 80)
 r1.setAttribute("height", 40)
+const t1 = document.createElementNS(svgNS, "polygon")
+t1.setAttribute("points", "100,100 160,100 130,60")
+t1.setAttribute("fill", "red")
+const t2 = document.createElementNS(svgNS, "polygon")
+let px = Math.floor(getRandomNum(50, 450))
+let py = Math.floor(getRandomNum(50, 450))
+let x2 = px + 100
+let y2 = py
+let x3 = (px + x2) / 2
+let y3 = py - 50
+t2.setAttribute("points", `${px},${py} ${x2},${y2} ${x3},${y3}`)
+t2.setAttribute("fill", "red")
+svg.appendChild(t1);
 svg.appendChild(r1);
-const boxes_0 = r1.cloneNode(true);
-boxes_0.setAttribute("x", getRandomNum(50, 450));
-boxes_0.setAttribute("y", getRandomNum(50, 450));
-svg.appendChild(boxes_0);
-const boxes_1 = r1.cloneNode(true);
-boxes_1.setAttribute("x", getRandomNum(50, 450));
-boxes_1.setAttribute("y", getRandomNum(50, 450));
-svg.appendChild(boxes_1);
-const boxes_2 = r1.cloneNode(true);
-boxes_2.setAttribute("x", getRandomNum(50, 450));
-boxes_2.setAttribute("y", getRandomNum(50, 450));
-svg.appendChild(boxes_2);
+svg.appendChild(t2);

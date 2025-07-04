@@ -27,6 +27,11 @@ str generate(Forma forma) {
                 svgElements += code;
                 shapes[name] = "rect";  // changed to just a set, no lookup needed.
             }
+            case triangle(name, props): {
+                str code = generateTriangle(name, props);
+                svgElements += code;
+                shapes[name] = "triangle";
+            }
             case repeat(name, fields): {
                 str base = "";
                 int amount = 1;
@@ -206,6 +211,53 @@ str generateRectangle(str name, list[Property] props) {
     result += name + ".setAttribute(\"fill\", " + fill + ")\n";
     result += name + ".setAttribute(\"width\", " +  "<width>" + ")\n";
     result += name + ".setAttribute(\"height\", " +  "<height>" + ")\n";
+    //result += name + ".setAttribute(\"cx\", " +  "<xPos>" + ")\n";
+    //result += name + ".setAttribute(\"cy\", " +  "<yPos>" + ")\n";
+    return result;
+}
+
+str generateTriangle(str name, list[Property] props) {
+    result = "const " + name +  " = document.createElementNS(svgNS, \"polygon\")\n";
+    x1 = 10;
+    y1 = 10;
+    x2 = 10;
+    y2 = 20;
+    x3 = 20;
+    y3 = 20;
+    width = 10;
+    height = 10;
+    fill = "blue";
+    for (p <- props) {
+        switch (p) {
+            case color(c): fill = c;
+            case widthProp(w): width = toInt(w);
+            case heightProp(h): height = toInt(h);
+            case posProp(pos): {
+                switch (pos) {
+                    case pos(str x, str y): {
+                        x1 = toInt(x);
+                        y1 = toInt(y);
+                        x2 = x1 + width;
+                        y2 = y1;
+                        x3 = (x1 + x2) / 2;
+                        y3 = y1 - height;
+                        result += name + ".setAttribute(\"points\", " +  "\"<x1>,<y1> <x2>,<y2> <x3>,<y3>\"" + ")\n";
+                    }
+                    case random(): {
+                        result += "let px = Math.floor(getRandomNum(50, 450))\n";
+                        result += "let py = Math.floor(getRandomNum(50, 450))\n";
+                        result += "let x2 = px + " + "<width>" + "\n";
+                        result += "let y2 = py\n";
+                        result += "let x3 = (px + x2) / 2\n";
+                        result += "let y3 = py - " + "<height>" + "\n";
+                        result += name + ".setAttribute(\"points\", `${px},${py} ${x2},${y2} ${x3},${y3}`)\n";
+                    }
+                }
+
+            }
+        }
+    }
+    result += name + ".setAttribute(\"fill\", " + fill + ")\n";
     //result += name + ".setAttribute(\"cx\", " +  "<xPos>" + ")\n";
     //result += name + ".setAttribute(\"cy\", " +  "<yPos>" + ")\n";
     return result;

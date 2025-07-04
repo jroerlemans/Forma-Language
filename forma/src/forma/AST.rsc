@@ -13,6 +13,7 @@ data Forma = forma(list[Statement] stmts);
 data Statement
   = circle(str name, list[Property] props)
   | rectangle(str name, list[Property] props)
+  | triangle(str name, list[Property] props)
   | draw(str name)
   | repeat(str name, list[RepeatField] fields)
   | rule(Target target, str op, Expression exp, Condition condition)

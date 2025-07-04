@@ -5,10 +5,20 @@ Rectangle r1 {
   pos = (100, 200)
 };
 
-Repeat boxes {
-    shape = r1,
-    amount = 3
+Triangle t1 {
+    color = "red",
+    width = 60,
+    height = 40,
+    pos = (100, 100)
 };
 
+Triangle t2 {
+    color = "red",
+    width = 100,
+    height = 50,
+    pos = random
+};
+
+draw t1;
 draw r1;
-draw boxes;
+draw t2;
