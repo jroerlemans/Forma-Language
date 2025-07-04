@@ -51,3 +51,12 @@ let giza_1_x3 = (giza_1_px + giza_1_x2) / 2;
 let giza_1_y3 = giza_1_py - 40;
 giza_1.setAttribute("points", `${giza_1_px},${giza_1_py} ${giza_1_x2},${giza_1_y2} ${giza_1_x3},${giza_1_y3}`)
 svg.appendChild(giza_1);
+
+function animate() {
+   // Rules
+   
+   // Conditional rules
+   requestAnimationFrame(animate);
+}
+animate();
+    

@@ -1,7 +1,7 @@
 Circle c1 { 
     color = "green",
     radius = 24,
-    pos = (50, 50)
+    pos = random
 };
 
 Circle c2 { 
@@ -23,5 +23,5 @@ draw villas;
 draw mansions;
 
 
-Rule house.pos.x += 100;
+Rule c1.radius += 1;
 Rule house.color = blue when house.pos.x > 100;

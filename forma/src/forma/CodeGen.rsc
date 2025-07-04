@@ -15,7 +15,8 @@ str generate(Forma forma) {
     str svgElements = "";
     str drawElements = "";
     str copyElements = "";
-    str addRules = "";
+    str rules = "";
+    str conditionalRules = "";
     for (stmt <- forma.stmts) {
         switch (stmt) {
             case circle(name, props): {
@@ -100,6 +101,9 @@ str generate(Forma forma) {
                         for (i <- [0..amount]) {
                             drawElements += "<name>.push(new Generator<base>())\n";
                         }
+
+                        // Add all elemants from the repeat statement, to the generator array
+                        drawElements += "<base>.push(...<name>);\n";
                     }
                 }
                 else {
@@ -108,22 +112,38 @@ str generate(Forma forma) {
                 //drawElements += "svg.appendChild(" + name + ")\n";
             }
             case rule(t, op, e, c): {
-                addRules += generateConditionalRule(t, op, e, c);
+                conditionalRules += generateConditionalRule(t, op, e, c);
             }
             case ruleUni(t, op, e): {
-                addRules += generateUnconditionalRule(t, op, e);
+                rules += generateUnconditionalRule(t, op, e);
             }
         }
     }
-    return init + generatePosClass() + svgElements + copyElements + drawElements + addRules;
+    return init + generatePosClass() + svgElements + copyElements + drawElements + generateAnimation(rules, conditionalRules);
+}
+
+str generateAnimation(str rules, str conditionalRules) {
+    return "
+    'function animate() {
+    '   // Rules
+    '   <rules>
+    '   // Conditional rules
+    '   requestAnimationFrame(animate);
+    '}
+    'animate();
+    ";
 }
 
 str generateUnconditionalRule(Target t, str op, Expression e) {
     <obj, field, subfield> = getTargetObject(t); //obj.field.subfield <- house.pos.x
 
-    return "
-    '//<obj>.set<field>() <subfield>;
-    ";
+    switch (e) {
+        case intExpr(ie): return  "
+        'for (i=0; i \< <obj>.length; i++) {
+        '    <obj>[i].set<field>(<obj>[i].get<field>() + <ie>);
+        '}";
+    }
+    return "";
 }
 
 str generateConditionalRule(Target t, str op, Expression e, Condition c) {
@@ -223,11 +243,17 @@ str generateCircle(str name, list[Property] props) {
     '       this.color = color
     '       this.svg.setAttribute(\"fill\", color)
     '   }
+    '   getcolor() {
+    '       return this.color; 
+    '   }
     ";
     result += "
     '   setradius(radius) {
     '       this.radius = radius
     '       this.svg.setAttribute(\"r\", radius)
+    '   }
+    '   getradius() {
+    '       return this.radius;
     '   }
     ";
     result += "
@@ -240,6 +266,9 @@ str generateCircle(str name, list[Property] props) {
     '           this.svg.setAttribute(\"cy\", this.pos.x)
     '           this.svg.setAttribute(\"cx\", this.pos.y)
     '       }
+    '   }
+    '   getpos() {
+    '       return this.pos;
     '   }
     ";
     result += "

@@ -18,7 +18,7 @@ class Generatorc1 {
        this.svg = document.createElementNS(svgNS, "circle")
        svg.appendChild(this.svg)
        this.setcolor("green")
-       this.setpos(new Pos(50, 50))
+       this.setpos("random")
        this.setradius(24)
    }
     
@@ -26,10 +26,16 @@ class Generatorc1 {
        this.color = color
        this.svg.setAttribute("fill", color)
    }
+   getcolor() {
+       return this.color; 
+   }
     
    setradius(radius) {
        this.radius = radius
        this.svg.setAttribute("r", radius)
+   }
+   getradius() {
+       return this.radius;
    }
     
    setpos(pos) {
@@ -41,6 +47,9 @@ class Generatorc1 {
            this.svg.setAttribute("cy", this.pos.x)
            this.svg.setAttribute("cx", this.pos.y)
        }
+   }
+   getpos() {
+       return this.pos;
    }
     
    create() {
@@ -64,10 +73,16 @@ class Generatorc2 {
        this.color = color
        this.svg.setAttribute("fill", color)
    }
+   getcolor() {
+       return this.color; 
+   }
     
    setradius(radius) {
        this.radius = radius
        this.svg.setAttribute("r", radius)
+   }
+   getradius() {
+       return this.radius;
    }
     
    setpos(pos) {
@@ -79,6 +94,9 @@ class Generatorc2 {
            this.svg.setAttribute("cy", this.pos.x)
            this.svg.setAttribute("cx", this.pos.y)
        }
+   }
+   getpos() {
+       return this.pos;
    }
     
    create() {
@@ -102,10 +120,16 @@ class Generatorc3 {
        this.color = color
        this.svg.setAttribute("fill", color)
    }
+   getcolor() {
+       return this.color; 
+   }
     
    setradius(radius) {
        this.radius = radius
        this.svg.setAttribute("r", radius)
+   }
+   getradius() {
+       return this.radius;
    }
     
    setpos(pos) {
@@ -117,6 +141,9 @@ class Generatorc3 {
            this.svg.setAttribute("cy", this.pos.x)
            this.svg.setAttribute("cx", this.pos.y)
        }
+   }
+   getpos() {
+       return this.pos;
    }
     
    create() {
@@ -130,20 +157,28 @@ houses.push(new Generatorc1())
 houses.push(new Generatorc1())
 houses.push(new Generatorc1())
 houses.push(new Generatorc1())
+c1.push(...houses);
 villas = [];
 villas.push(new Generatorc1())
 villas.push(new Generatorc1())
 villas.push(new Generatorc1())
 villas.push(new Generatorc1())
+c1.push(...villas);
 mansions = [];
 mansions.push(new Generatorc1())
 mansions.push(new Generatorc1())
 mansions.push(new Generatorc1())
 mansions.push(new Generatorc1())
+c1.push(...mansions);
 
-//house.setpos() x;
-    
-//if (house color null) {
-//
-//}
+function animate() {
+   // Rules
+   
+   for (i=0; i < c1.length; i++) {
+       c1[i].setradius(c1[i].getradius() + 1);
+   }
+   // Conditional rules
+   requestAnimationFrame(animate);
+}
+animate();
     
