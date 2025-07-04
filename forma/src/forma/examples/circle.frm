@@ -1,7 +1,7 @@
 Circle c1 { 
-    color = "aqua",
+    color = "green",
     radius = 24,
-    pos = (50, 50)
+    pos = random
 };
 
 Circle c2 { 
@@ -15,6 +15,7 @@ Repeat houses {
     amount = 4
 };
 
+Copy c2 as [c3];
 Copy houses as [villas, mansions];
 
 draw houses;
@@ -22,5 +23,5 @@ draw villas;
 draw mansions;
 
 
-Rule house.pos.x += 100;
-Rule house.color = blue when house.pos.x > 100;
+Rule c1.radius += 1;
+Rule c1.color = "blue" when c1.radius > 50;

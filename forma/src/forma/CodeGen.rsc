@@ -9,29 +9,30 @@ str generate(Forma forma) {
     init = generateSVGWrapper();
 
      // Generate SVG elements for draw statements
-    map[str, str] shapes = ();    // shape name → generated JS code
+    map[str, tuple[str shape,  list[Property] props]] shapes = ();    // shape name → generated JS code
     map[str, tuple[str shape, int amount]] repeats = ();  // repeat name → (shape name, amount)
     map[str, tuple[int width, int height]] triangleDims = ();
     str svgElements = "";
     str drawElements = "";
     str copyElements = "";
-    str addRules = "";
+    str rules = "";
+    str conditionalRules = "";
     for (stmt <- forma.stmts) {
         switch (stmt) {
             case circle(name, props): {
                 str code = generateCircle(name, props);
                 svgElements += code;
-                shapes[name] = "circle";  // changed to just a set, no lookup needed.
+                shapes[name] = <"circle", props>;  // changed to just a set, no lookup needed.
             }
             case rectangle(name, props): {
                 str code = generateRectangle(name, props);
                 svgElements += code;
-                shapes[name] = "rect";  // changed to just a set, no lookup needed.
+                shapes[name] = <"rect", props>;  // changed to just a set, no lookup needed.
             }
             case triangle(name, props): {
                 <code, w, h> = generateTriangle(name, props);
                 svgElements += code;
-                shapes[name] = "triangle";
+                shapes[name] = <"triangle", props>;
                 triangleDims[name] = <w,h>;
             }
             case repeat(name, fields): {
@@ -49,7 +50,7 @@ str generate(Forma forma) {
                 if (from in shapes) {
                     for (i <- index(destList)) {
                         str t = destList[i];
-                        if (shapes[from] == "triangle") {
+                        if (shapes[from].shape == "triangle") {
                             <w, h> = triangleDims[from];
                             copyElements += "const " + t + " = " + from + ".cloneNode(true);\n";
                             copyElements += "let <t>_px = Math.floor(getRandomNum(50, 450));\n";
@@ -62,12 +63,7 @@ str generate(Forma forma) {
 
                             triangleDims[t] = triangleDims[from];
                         } else {
-                            str xA = shapes[from] == "circle" ? "cx" : "x";
-                            str yA = shapes[from] == "circle" ? "cy" : "y";
-
-                            copyElements += "const " + t + " = " + from + ".cloneNode(true);\n";
-                            copyElements += t + ".setAttribute(\"" + xA + "\", getRandomNum(50, 450));\n";
-                            copyElements += t + ".setAttribute(\"" + yA + "\", getRandomNum(50, 450));\n";
+                            svgElements += generateCircle(t, shapes[from].props);
                         }
                         shapes[t] = shapes[from];
                     }
@@ -82,11 +78,11 @@ str generate(Forma forma) {
             }
             case draw(name): {
                 if (name in shapes) {
-                    drawElements += "svg.appendChild(" + name + ");\n";
+                    drawElements += "<name>.push(new Generator<name>())\n";
                 }
                 else if (name in repeats) {
                     <base, amount> = repeats[name];
-                    if (shapes[base] == "triangle") {
+                    if (shapes[base].shape == "triangle") {
                         <w, h> = triangleDims[base];
                         for (i <- [0..amount]) {
                             str inst = "<name>_<i>";
@@ -101,15 +97,13 @@ str generate(Forma forma) {
                             drawElements += "svg.appendChild(" + inst + ");\n";
                         }
                     } else {
-                        str xA = shapes[base] == "circle" ? "cx" : "x";
-                        str yA = shapes[base] == "circle" ? "cy" : "y";
+                        drawElements += "<name> = [];\n";
                         for (i <- [0..amount]) {
-                            str inst = "<name>_<i>";
-                            drawElements += "const " + inst + " = " + base + ".cloneNode(true);\n";
-                            drawElements += inst + ".setAttribute(\"" + xA + "\", getRandomNum(50, 450));\n";
-                            drawElements += inst + ".setAttribute(\"" + yA + "\", getRandomNum(50, 450));\n";
-                            drawElements += "svg.appendChild(" + inst + ");\n";
+                            drawElements += "<name>.push(new Generator<base>())\n";
                         }
+
+                        // Add all elemants from the repeat statement, to the generator array
+                        drawElements += "<base>.push(...<name>);\n";
                     }
                 }
                 else {
@@ -118,32 +112,89 @@ str generate(Forma forma) {
                 //drawElements += "svg.appendChild(" + name + ")\n";
             }
             case rule(t, op, e, c): {
-                addRules += generateConditionalRule(t, op, e, c);
+                conditionalRules += generateConditionalRule(t, op, e, c);
             }
             case ruleUni(t, op, e): {
-                addRules += generateUnconditionalRule(t, op, e);
+                rules += generateUnconditionalRule(t, op, e);
             }
         }
     }
-    return init + svgElements + copyElements + drawElements + addRules;
+    return init + generatePosClass() + svgElements + copyElements + drawElements + generateAnimation(rules, conditionalRules);
+}
+
+str generateAnimation(str rules, str conditionalRules) {
+    return "
+    'function animate() {
+    '   // Rules
+    '   <rules>
+    '
+    '   // Conditional rules
+    '   <conditionalRules>
+    '
+    '   requestAnimationFrame(animate);
+    '}
+    'animate();
+    ";
 }
 
 str generateUnconditionalRule(Target t, str op, Expression e) {
-    <obj, field, subfield> = getTargetObject(t); //obj.field.subfield <- house.pos.x
+    <obj, field, subfield> = getTargetObject(t);
 
-    return "
-    '//<obj> <field> <subfield>;
-    ";
+    return 
+    "for (i=0; i \< <obj>.length; i++) {
+    '   <generateRuleUpdate(t, op, e)>;
+    '}";
 }
 
 str generateConditionalRule(Target t, str op, Expression e, Condition c) {
-    <obj, field, subfield> = getTargetObject(t);
-    return "
-    '//if (<obj> <field> <subfield>) {
-    '//
-    '//}
+    <obj, field, subfield> = getTargetObject(c.left);
+    return 
+    "for (i=0; i \< <obj>.length; i++) {
+    '   if (<obj>[i].get<field>() <c.op> <evalExpression(c.right)>) {
+    '       <generateRuleUpdate(t, op, e)>
+    '   }
+    '}
     ";
 }
+
+str generateRuleUpdate(Target t, str op, Expression e) {
+    <obj, field, subfield> = getTargetObject(t);
+
+    // TODO create an ast check that verifies whether the expression corresponds to the field 
+    // i.e. color cannot be a number
+    str newValue = "";
+    if (e is random) {
+        newValue = "\"random\"";
+    } else {
+        // logic below looks complicated. But since position is a class and in js there is no operation overloading, we cant simply use the operator string and need to make a distinction here.
+        if (op == "=") {
+            newValue = "<evalExpression(e)>";
+        } else if (op == "+=") {
+            switch (field) {
+                case "pos": newValue = "<obj>[i].get<field>().add(<evalExpression(e)>)";
+                case "radius": newValue = "<obj>[i].get<field>() + <evalExpression(e)>";
+            }
+        } else {
+            switch (field) {
+                case "pos": newValue = "<obj>[i].get<field>().sub(<evalExpression(e)>)";
+                case "radius": newValue = "<obj>[i].get<field>() - <evalExpression(e)>";
+            }
+        }
+    }
+
+    return "    <obj>[i].set<field>(<newValue>);";
+}
+
+str evalExpression(Expression e) {
+    switch (e) {
+        case intExpr(val): return  "<val>";
+        case strExpr(val): return  "<val>";
+        case refExpr(val): return  "<val>";
+        case random(): return  "\"random\"";
+        default: throw "Expression could not be evaluated";
+    }
+}
+
 
 tuple[str base, str field, str subfield] getTargetObject(Target t) {
     switch (t) {
@@ -178,11 +229,21 @@ str generateSVGWrapper() {
            '}
            'svg.setAttribute(\"viewBox\", \"0 0 500 500\");\n";
 }
+str generatePosClass() {
+    return "
+    'class Pos {
+    '   constructor(x, y) {
+    '       this.x = x
+    '       this.y = y
+    '    }   
+    '}
+    ";
+}
 
 str generateCircle(str name, list[Property] props) {
-    result = "const " + name +  " = document.createElementNS(svgNS, \"circle\")\n";
     defaultPos = 250; // TODO: Hardcoded value should be middle of the canvas
     radius = 10;
+    circlePos = "new Pos(<250>, <250>)";
     xPos = defaultPos;
     yPos = defaultPos;
     fill = "blue";
@@ -193,22 +254,73 @@ str generateCircle(str name, list[Property] props) {
             case posProp(pos): {
                 switch (pos) {
                     case pos(str x, str y): {
-                        result += name + ".setAttribute(\"cx\", " +  "<x>" + ")\n";
-                        result += name + ".setAttribute(\"cy\", " +  "<y>" + ")\n";
+                        circlePos = "new Pos(<x>, <y>)";
                     }
                     case random(): {
-                        result += name + ".setAttribute(\"cx\", getRandomNum(100, 400))\n";
-                        result += name + ".setAttribute(\"cy\", getRandomNum(100, 400))\n";
+                        circlePos = "\"random\"";
                     }
                 }
 
             }
         }
     }
-    result += name + ".setAttribute(\"fill\", " + fill + ")\n";
-    result += name + ".setAttribute(\"r\", " +  "<radius>" + ")\n";
-    //result += name + ".setAttribute(\"cx\", " +  "<xPos>" + ")\n";
-    //result += name + ".setAttribute(\"cy\", " +  "<yPos>" + ")\n";
+
+
+    result = "
+    'class Generator<name> {
+    ";
+    result += "
+    '   constructor() {
+    '       this.svg = document.createElementNS(svgNS, \"circle\")
+    '       svg.appendChild(this.svg)
+    '       this.setcolor(<fill>)
+    '       this.setpos(<circlePos>)
+    '       this.setradius(<radius>)
+    '   }
+    "; 
+
+    result += "
+    '   setcolor(color) {
+    '       this.color = color
+    '       this.svg.setAttribute(\"fill\", color)
+    '   }
+    '   getcolor() {
+    '       return this.color; 
+    '   }
+    ";
+    result += "
+    '   setradius(radius) {
+    '       this.radius = radius
+    '       this.svg.setAttribute(\"r\", radius)
+    '   }
+    '   getradius() {
+    '       return this.radius;
+    '   }
+    ";
+    result += "
+    '   setpos(pos) {
+    '       this.pos = pos
+    '       if (this.pos === \"random\") {
+    '           this.svg.setAttribute(\"cy\", getRandomNum(100, 400))
+    '           this.svg.setAttribute(\"cx\", getRandomNum(100, 400))
+    '       } else {
+    '           this.svg.setAttribute(\"cy\", this.pos.x)
+    '           this.svg.setAttribute(\"cx\", this.pos.y)
+    '       }
+    '   }
+    '   getpos() {
+    '       return this.pos;
+    '   }
+    ";
+    result += "
+    '   create() {
+    '       svg.appendChild(this.svg)
+    '   }
+    ";
+    result += "
+    '}
+    '<name> = []
+    ";
     return result;
 }
 

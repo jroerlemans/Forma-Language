@@ -4,10 +4,17 @@ function getRandomNum(min, max) {
    return Math.random() * (max - min) + min;
 }
 svg.setAttribute("viewBox", "0 0 500 500");
-const t1 = document.createElementNS(svgNS, "polygon")
+
+class Pos {
+   constructor(x, y) {
+       this.x = x
+       this.y = y
+    }   
+}
+    const t1 = document.createElementNS(svgNS, "polygon")
 t1.setAttribute("points", "100,100 160,100 130,60")
 t1.setAttribute("fill", "red")
-svg.appendChild(t1);
+t1.push(new Generatort1())
 const pyramids_0 = t1.cloneNode(true);
 let pyramids_0_px = Math.floor(getRandomNum(50, 450));
 let pyramids_0_py = Math.floor(getRandomNum(50, 450));
@@ -44,3 +51,15 @@ let giza_1_x3 = (giza_1_px + giza_1_x2) / 2;
 let giza_1_y3 = giza_1_py - 40;
 giza_1.setAttribute("points", `${giza_1_px},${giza_1_py} ${giza_1_x2},${giza_1_y2} ${giza_1_x3},${giza_1_y3}`)
 svg.appendChild(giza_1);
+
+function animate() {
+   // Rules
+   
+
+   // Conditional rules
+   
+
+   requestAnimationFrame(animate);
+}
+animate();
+    

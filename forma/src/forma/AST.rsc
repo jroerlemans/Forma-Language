@@ -42,6 +42,7 @@ data Target
 data Expression
   = strExpr(str val)
   | intExpr(str val)
-  | refExpr(str name);
+  | refExpr(str name)
+  | random();
 
 data Condition = condition(Target left, str op, Expression right);

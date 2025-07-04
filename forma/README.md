@@ -4,8 +4,8 @@
 In the rascal terminal type:
 
 ```
-import forma::Plugin
-frmToWeb(|project://forma/src/forma/examples|)
+import forma::Plugin;
+frmToWeb(|project://forma/src/forma/examples|);
 ```
 
 This will transform all .frm files to web projects. A web project consists of an index.html and an additional js script. All web projects are placed in the output folder

@@ -30,8 +30,6 @@ str generateCode(loc fil) {
 	bool wellformed = false;
 	&T resource = parseForma(fil);
 	&T ast = cst2ast(resource);
-    print("ast:\n");
-    print(ast);
 
 	try {
 		wellformed = checkFormaConfiguration(ast);
