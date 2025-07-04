@@ -56,7 +56,7 @@ class Generatorc2 {
        this.svg = document.createElementNS(svgNS, "circle")
        svg.appendChild(this.svg)
        this.setcolor("red")
-       this.setpos(random)
+       this.setpos("random")
        this.setradius(30)
    }
     
@@ -94,7 +94,7 @@ class Generatorc3 {
        this.svg = document.createElementNS(svgNS, "circle")
        svg.appendChild(this.svg)
        this.setcolor("red")
-       this.setpos(random)
+       this.setpos("random")
        this.setradius(30)
    }
     
@@ -126,20 +126,20 @@ class Generatorc3 {
 }
 c3 = []
     houses = [];
-houses.append(new Generatorc1())
-houses.append(new Generatorc1())
-houses.append(new Generatorc1())
-houses.append(new Generatorc1())
+houses.push(new Generatorc1())
+houses.push(new Generatorc1())
+houses.push(new Generatorc1())
+houses.push(new Generatorc1())
 villas = [];
-villas.append(new Generatorc1())
-villas.append(new Generatorc1())
-villas.append(new Generatorc1())
-villas.append(new Generatorc1())
+villas.push(new Generatorc1())
+villas.push(new Generatorc1())
+villas.push(new Generatorc1())
+villas.push(new Generatorc1())
 mansions = [];
-mansions.append(new Generatorc1())
-mansions.append(new Generatorc1())
-mansions.append(new Generatorc1())
-mansions.append(new Generatorc1())
+mansions.push(new Generatorc1())
+mansions.push(new Generatorc1())
+mansions.push(new Generatorc1())
+mansions.push(new Generatorc1())
 
 //house.setpos() x;
     

@@ -14,7 +14,7 @@ class Pos {
     const t1 = document.createElementNS(svgNS, "polygon")
 t1.setAttribute("points", "100,100 160,100 130,60")
 t1.setAttribute("fill", "red")
-t1.append(new Generatort1())
+t1.push(new Generatort1())
 const pyramids_0 = t1.cloneNode(true);
 let pyramids_0_px = Math.floor(getRandomNum(50, 450));
 let pyramids_0_py = Math.floor(getRandomNum(50, 450));

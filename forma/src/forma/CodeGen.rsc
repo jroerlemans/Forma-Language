@@ -77,8 +77,7 @@ str generate(Forma forma) {
             }
             case draw(name): {
                 if (name in shapes) {
-                    drawElements += "<name>.append(new Generator<name>())\n";
-                    // drawElements += "svg.appendChild(" + name + ");\n";
+                    drawElements += "<name>.push(new Generator<name>())\n";
                 }
                 else if (name in repeats) {
                     <base, amount> = repeats[name];
@@ -99,7 +98,7 @@ str generate(Forma forma) {
                     } else {
                         drawElements += "<name> = [];\n";
                         for (i <- [0..amount]) {
-                            drawElements += "<name>.append(new Generator<base>())\n";
+                            drawElements += "<name>.push(new Generator<base>())\n";
                         }
                     }
                 }
@@ -197,7 +196,7 @@ str generateCircle(str name, list[Property] props) {
                         circlePos = "new Pos(<x>, <y>)";
                     }
                     case random(): {
-                        circlePos = "random";
+                        circlePos = "\"random\"";
                     }
                 }
 
