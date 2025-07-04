@@ -1,12 +1,6 @@
 Circle c1 { 
-    color = "green",
-    radius = 24,
-    pos = random
-};
-
-Circle c2 { 
-    color = "red",
-    radius = 30,
+    color = random,
+    radius = random,
     pos = random
 };
 

@@ -1,7 +1,20 @@
 const svg = document.getElementById("canvas");
 const svgNS = "http://www.w3.org/2000/svg";
+WIDTH = 500;
+HEIGHT = 500;
 function getRandomNum(min, max) {
    return Math.random() * (max - min) + min;
+}
+function getRandomPos() {
+   return new Pos(getRandomNum(0, WIDTH), getRandomNum(0, HEIGHT));
+}
+function getRandomColor() {
+  var letters = "0123456789ABCDEF";
+  var color = "#";
+  for (var i = 0; i < 6; i++) {
+    color += letters[Math.floor(Math.random() * 16)];
+  }
+  return color;
 }
 svg.setAttribute("viewBox", "0 0 500 500");
 
@@ -52,14 +65,23 @@ let giza_1_y3 = giza_1_py - 40;
 giza_1.setAttribute("points", `${giza_1_px},${giza_1_py} ${giza_1_x2},${giza_1_y2} ${giza_1_x3},${giza_1_y3}`)
 svg.appendChild(giza_1);
 
+fps = 60;
+fpsInterval = 1000 / fps;
+then = window.performance.now();
+startTime = then;
 function animate() {
-   // Rules
-   
-
-   // Conditional rules
-   
-
    requestAnimationFrame(animate);
+   now = window.performance.now();
+   elapsed = now - then;
+   if (elapsed > fpsInterval) {
+       then = now - (elapsed % fpsInterval);
+       // Rules
+       
+
+       // Conditional rules
+       
+   }
+
 }
 animate();
     

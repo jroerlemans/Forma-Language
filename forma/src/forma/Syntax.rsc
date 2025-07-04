@@ -39,9 +39,11 @@ syntax Rule = "rule";
 syntax Pos = pos: "(" Number x "," Number y")" | random: "random";
 syntax Draw = "draw" Ident name;
 syntax Properties = "{" {Property ","}* "}";
+syntax NumberValue = val: Number | random: "random";
+syntax StringValue = val: String | random: "random";
 syntax Property 
-  = color: "color" "=" String
-  | radiusProp: "radius" "=" Number radius // For some stupid reason this cannot be named radius
+  = color: "color" "=" StringValue
+  | radiusProp: "radius" "=" NumberValue // For some stupid reason this cannot be named radius
   | widthProp: "width" "=" Number width
   | heightProp: "height" "=" Number height
   | posProp: "pos" "=" Pos;
