@@ -34,46 +34,80 @@ class Pos {
        return new Pos(this.x - pos.x, this.y - pos.y);
    }
 }
-    const t1 = document.createElementNS(svgNS, "polygon")
-t1.setAttribute("points", "100,100 160,100 130,60")
-t1.setAttribute("fill", "red")
+    
+class Generatort1 {
+   constructor() {
+       this.svg = document.createElementNS(svgNS, "polygon")
+       svg.appendChild(this.svg)
+       this.setcolor("red")
+       this.width = 60
+       this.height = 40
+       this.setpos(new Pos(100, 100))
+   }
+    
+   setcolor(color) {
+       this.color = color ===  "random" ? getRandomcolor() : color
+       this.svg.setAttribute("fill", this.color)
+   }
+   getcolor() {
+       return this.color; 
+   }
+    
+   setwidth(width) {
+       this.width = width;
+       this.setpos(this.pos);
+   }
+   getwidth() {
+       return this.width;
+   }
+    
+   setheight(height) {
+       this.height = height;
+       this.setpos(this.pos);
+   }
+   getheight() {
+       return this.height;
+   }
+    
+   setpos(pos) {
+       this.pos = pos
+       if (this.pos === "random") {
+           this.pos = getRandomPos();
+       }
+       const x1 = this.pos.x;
+       const y1 = this.pos.y;
+       const x2 = x1 + this.width;
+       const y2 = y1;
+       const x3 = (x1 + x2) / 2;
+       const y3 = y1 - this.height;
+       this.svg.setAttribute("points", `${x1}, ${y1} ${x2},${y2} ${x3},${y3}`);
+   }
+   getpos() {
+       return this.pos;
+   }
+    
+   setx(val) {
+       this.setpos(new Pos(val, this.pos.y))
+   }
+   getx() {
+       return this.pos.x
+   }
+   sety(val) {
+       this.setpos(new Pos(this.pos.x, val))
+   }
+   gety() {
+       return this.pos.y
+   }
+    
+}
+t1 = [];
 t1.push(new Generatort1())
-const pyramids_0 = t1.cloneNode(true);
-let pyramids_0_px = Math.floor(getRandomNum(50, 450));
-let pyramids_0_py = Math.floor(getRandomNum(50, 450));
-let pyramids_0_x2 = pyramids_0_px + 60;
-let pyramids_0_y2 = pyramids_0_py;
-let pyramids_0_x3 = (pyramids_0_px + pyramids_0_x2) / 2;
-let pyramids_0_y3 = pyramids_0_py - 40;
-pyramids_0.setAttribute("points", `${pyramids_0_px},${pyramids_0_py} ${pyramids_0_x2},${pyramids_0_y2} ${pyramids_0_x3},${pyramids_0_y3}`)
-svg.appendChild(pyramids_0);
-const pyramids_1 = t1.cloneNode(true);
-let pyramids_1_px = Math.floor(getRandomNum(50, 450));
-let pyramids_1_py = Math.floor(getRandomNum(50, 450));
-let pyramids_1_x2 = pyramids_1_px + 60;
-let pyramids_1_y2 = pyramids_1_py;
-let pyramids_1_x3 = (pyramids_1_px + pyramids_1_x2) / 2;
-let pyramids_1_y3 = pyramids_1_py - 40;
-pyramids_1.setAttribute("points", `${pyramids_1_px},${pyramids_1_py} ${pyramids_1_x2},${pyramids_1_y2} ${pyramids_1_x3},${pyramids_1_y3}`)
-svg.appendChild(pyramids_1);
-const giza_0 = t1.cloneNode(true);
-let giza_0_px = Math.floor(getRandomNum(50, 450));
-let giza_0_py = Math.floor(getRandomNum(50, 450));
-let giza_0_x2 = giza_0_px + 60;
-let giza_0_y2 = giza_0_py;
-let giza_0_x3 = (giza_0_px + giza_0_x2) / 2;
-let giza_0_y3 = giza_0_py - 40;
-giza_0.setAttribute("points", `${giza_0_px},${giza_0_py} ${giza_0_x2},${giza_0_y2} ${giza_0_x3},${giza_0_y3}`)
-svg.appendChild(giza_0);
-const giza_1 = t1.cloneNode(true);
-let giza_1_px = Math.floor(getRandomNum(50, 450));
-let giza_1_py = Math.floor(getRandomNum(50, 450));
-let giza_1_x2 = giza_1_px + 60;
-let giza_1_y2 = giza_1_py;
-let giza_1_x3 = (giza_1_px + giza_1_x2) / 2;
-let giza_1_y3 = giza_1_py - 40;
-giza_1.setAttribute("points", `${giza_1_px},${giza_1_py} ${giza_1_x2},${giza_1_y2} ${giza_1_x3},${giza_1_y3}`)
-svg.appendChild(giza_1);
+pyramids = [];
+for (let i=0; i < 2; i++) {pyramids.push(new Generatort1());}
+t1.push(...pyramids);
+giza = [];
+for (let i=0; i < 2; i++) {giza.push(new Generatort1());}
+t1.push(...giza);
 
 fps = 60;
 fpsInterval = 1000 / fps;

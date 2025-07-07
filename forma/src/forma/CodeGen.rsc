@@ -5,13 +5,28 @@ import IO;
 import List;
 import String;
 
+str generateDummyScene() {
+    return "
+    'const svg = document.getElementById(\"canvas\");
+    'const svgNS = \"http://www.w3.org/2000/svg\";
+    'svg.setAttribute(\"viewBox\", \"0 0 500 500\");
+
+    'const circle = document.createElementNS(svgNS, \"circle\");
+    'circle.setAttribute(\"cx\", 50);
+    'circle.setAttribute(\"cy\", 50);
+    'circle.setAttribute(\"r\", 50);
+    'circle.setAttribute(\"fill\", \"blue\");
+
+    svg.appendChild(circle);
+    ";
+}
+
 str generate(Forma forma) {
     init = generateSVGWrapper();
 
      // Generate SVG elements for draw statements
     map[str, tuple[str shape,  list[Property] props]] shapes = ();    // shape name → generated JS code
     map[str, tuple[str shape, int amount]] repeats = ();  // repeat name → (shape name, amount)
-    map[str, tuple[int width, int height]] triangleDims = ();
     str svgElements = "";
     str drawElements = "";
     str copyElements = "";
@@ -20,20 +35,16 @@ str generate(Forma forma) {
     for (stmt <- forma.stmts) {
         switch (stmt) {
             case circle(name, props): {
-                str code = generateCircle(name, props);
-                svgElements += code;
-                shapes[name] = <"circle", props>;  // changed to just a set, no lookup needed.
+                svgElements += generateCircle(name, props);;
+                shapes[name] = <"circle", props>;
             }
             case rectangle(name, props): {
-                str code = generateRectangle(name, props);
-                svgElements += code;
-                shapes[name] = <"rect", props>;  // changed to just a set, no lookup needed.
+                svgElements += generateRectangle(name, props);;
+                shapes[name] = <"rect", props>;
             }
             case triangle(name, props): {
-                <code, w, h> = generateTriangle(name, props);
-                svgElements += code;
+                svgElements += generateTriangle(name, props);;
                 shapes[name] = <"triangle", props>;
-                triangleDims[name] = <w,h>;
             }
             case repeat(name, fields): {
                 str base = "";
@@ -51,17 +62,9 @@ str generate(Forma forma) {
                     for (i <- index(destList)) {
                         str t = destList[i];
                         if (shapes[from].shape == "triangle") {
-                            <w, h> = triangleDims[from];
-                            copyElements += "const " + t + " = " + from + ".cloneNode(true);\n";
-                            copyElements += "let <t>_px = Math.floor(getRandomNum(50, 450));\n";
-                            copyElements += "let <t>_py = Math.floor(getRandomNum(50, 450));\n";
-                            copyElements += "let <t>_x2 = <t>_px + " + "<w>" + ";\n";
-                            copyElements += "let <t>_y2 = <t>_py;\n";
-                            copyElements += "let <t>_x3 = (<t>_px + <t>_x2) / 2;\n";
-                            copyElements += "let <t>_y3 = <t>_py - " + "<h>" + ";\n";
-                            copyElements += t + ".setAttribute(\"points\", `${<t>_px},${<t>_py} ${<t>_x2},${<t>_y2} ${<t>_x3},${<t>_y3}`)\n";
-
-                            triangleDims[t] = triangleDims[from];
+                            svgElements += generateTriangle(t, shapes[from].props);
+                        } else if (shapes[from].shape == "rectangle") {
+                            svgElements += generateRectangle(t, shapes[from].props);
                         } else {
                             svgElements += generateCircle(t, shapes[from].props);
                         }
@@ -82,34 +85,14 @@ str generate(Forma forma) {
                 }
                 else if (name in repeats) {
                     <base, amount> = repeats[name];
-                    if (shapes[base].shape == "triangle") {
-                        <w, h> = triangleDims[base];
-                        for (i <- [0..amount]) {
-                            str inst = "<name>_<i>";
-                            drawElements += "const " + inst + " = " + base + ".cloneNode(true);\n";
-                            drawElements += "let <inst>_px = Math.floor(getRandomNum(50, 450));\n";
-                            drawElements += "let <inst>_py = Math.floor(getRandomNum(50, 450));\n";
-                            drawElements += "let <inst>_x2 = <inst>_px + " + "<w>" + ";\n";
-                            drawElements += "let <inst>_y2 = <inst>_py;\n";
-                            drawElements += "let <inst>_x3 = (<inst>_px + <inst>_x2) / 2;\n";
-                            drawElements += "let <inst>_y3 = <inst>_py - " + "<h>" + ";\n";
-                            drawElements += inst + ".setAttribute(\"points\", `${<inst>_px},${<inst>_py} ${<inst>_x2},${<inst>_y2} ${<inst>_x3},${<inst>_y3}`)\n";
-                            drawElements += "svg.appendChild(" + inst + ");\n";
-                        }
-                    } else {
-                        drawElements += "<name> = [];\n";
-                        for (i <- [0..amount]) {
-                            drawElements += "<name>.push(new Generator<base>())\n";
-                        }
-
-                        // Add all elemants from the repeat statement, to the generator array
-                        drawElements += "<base>.push(...<name>);\n";
-                    }
+                    drawElements += "<name> = [];\n";
+                    drawElements += "for (let i=0; i \< <amount>; i++) {<name>.push(new Generator<base>());}\n";
+                    // Add all elemants from the repeat statement, to the generator array
+                    drawElements += "<base>.push(...<name>);\n";
                 }
                 else {
                     drawElements += "// unknown reference: " + name + "\n";
                 }
-                //drawElements += "svg.appendChild(" + name + ")\n";
             }
             case rule(t, op, e, c): {
                 conditionalRules += generateConditionalRule(t, op, e, c);
@@ -213,23 +196,6 @@ tuple[str base, str field, str subfield] getTargetObject(Target t) {
     }
 }
 
-
-str generateDummyScene() {
-    return "
-    'const svg = document.getElementById(\"canvas\");
-    'const svgNS = \"http://www.w3.org/2000/svg\";
-    'svg.setAttribute(\"viewBox\", \"0 0 500 500\");
-
-    'const circle = document.createElementNS(svgNS, \"circle\");
-    'circle.setAttribute(\"cx\", 50);
-    'circle.setAttribute(\"cy\", 50);
-    'circle.setAttribute(\"r\", 50);
-    'circle.setAttribute(\"fill\", \"blue\");
-
-    svg.appendChild(circle);
-    ";
-}
-
 str generateSVGWrapper() {
     return 
     "const svg = document.getElementById(\"canvas\");
@@ -273,79 +239,6 @@ str generatePosClass() {
     ";
 }
 
-str evalPos(pos) {
-    switch (pos) {
-        case pos(str x, str y): {
-            return "new Pos(<x>, <y>)";
-        }
-        case random(): {
-            return "\"random\"";
-        }
-    }
-    return "\"random\"";
-}
-value evalColor(c) {
-    switch (c) {
-        case "random": {
-            return "\"random\"";
-        }
-        default: {
-            return c;
-        }
-    }
-}
-value evalRadius(r) {
-    switch (r) {
-        case "random": {
-            return "\"random\"";
-        }
-        default: {
-            return r;
-        }
-    }
-}
-str getEncapsulation(str fieldname, str svgTag) {
-    rnd = fieldname == "color" ? "color" : "small";
-    return "
-    '   set<fieldname>(<fieldname>) {
-    '       this.<fieldname> = <fieldname> ===  \"random\" ? getRandom<rnd>() : <fieldname>
-    '       this.svg.setAttribute(\"<svgTag>\", this.<fieldname>)
-    '   }
-    '   get<fieldname>() {
-    '       return this.<fieldname>; 
-    '   }
-    ";
-}
-str getPosEncapsulation(str xTag, str yTag) {
-    return "
-    '   setpos(pos) {
-    '       this.pos = pos
-    '       if (this.pos === \"random\") {
-    '           this.pos = getRandomPos();
-    '           this.svg.setAttribute(\"<xTag>\", this.pos.x)
-    '           this.svg.setAttribute(\"<yTag>\", this.pos.y)
-    '       } else {
-    '           this.svg.setAttribute(\"<xTag>\", this.pos.x)
-    '           this.svg.setAttribute(\"<yTag>\", this.pos.y)
-    '       }
-    '   }
-    '   getpos() {
-    '       return this.pos;
-    '   }
-    '   setx(val) {
-    '       this.setpos(new Pos(val, this.pos.y))
-    '   }
-    '   getx() {
-    '       return this.pos.x
-    '   }
-    '   sety(val) {
-    '       this.setpos(new Pos(this.pos.x, val))
-    '   }
-    '   gety() {
-    '       return this.pos.y
-    '   }
-    ";
-}
 
 str generateCircle(str name, list[Property] props) {
     defaultPos = 250; // TODO: Hardcoded value should be middle of the canvas
@@ -415,67 +308,151 @@ str generateRectangle(str name, list[Property] props) {
     return result;
 }
 
-tuple[str code, int width, int height] generateTriangle(str name, list[Property] props) {
-    result = "const " + name +  " = document.createElementNS(svgNS, \"polygon\")\n";
-    x1 = 10;
-    y1 = 10;
-    x2 = 10;
-    y2 = 20;
-    x3 = 20;
-    y3 = 20;
+str generateTriangle(str name, list[Property] props) {
     width = 10;
     height = 10;
+    shapePos = "new Pos(<250>, <250>)";
     fill = "blue";
     for (p <- props) {
         switch (p) {
-            case color(c): {
-                switch (c) {
-                    case "random": {
-                        fill = "\"random\"";
-                    }
-                    default: {
-                        fill = c;
-                    }
-                }
-            }
+            case color(c): fill = evalColor(c);
             case widthProp(w): width = toInt(w);
             case heightProp(h): height = toInt(h);
-            case posProp(pos): {
-                switch (pos) {
-                    case pos(str x, str y): {
-                        x1 = toInt(x);
-                        y1 = toInt(y);
-                        x2 = x1 + width;
-                        y2 = y1;
-                        x3 = (x1 + x2) / 2;
-                        y3 = y1 - height;
-                        result += name + ".setAttribute(\"points\", " +  "\"<x1>,<y1> <x2>,<y2> <x3>,<y3>\"" + ")\n";
-                    }
-                    case random(): {
-                        result += "let px = Math.floor(getRandomNum(50, 450))\n";
-                        result += "let py = Math.floor(getRandomNum(50, 450))\n";
-                        result += "let x2 = px + " + "<width>" + "\n";
-                        result += "let y2 = py\n";
-                        result += "let x3 = (px + x2) / 2\n";
-                        result += "let y3 = py - " + "<height>" + "\n";
-                        result += name + ".setAttribute(\"points\", `${px},${py} ${x2},${y2} ${x3},${y3}`)\n";
-                    }
-                }
-
-            }
+            case posProp(pos): shapePos = evalPos(pos);
         }
     }
-    result += name + ".setAttribute(\"fill\", " + fill + ")\n";
-    //result += name + ".setAttribute(\"cx\", " +  "<xPos>" + ")\n";
-    //result += name + ".setAttribute(\"cy\", " +  "<yPos>" + ")\n";
-    return <result, width, height>;
+
+    result = "\nclass Generator<name> {";
+    result += "
+    '   constructor() {
+    '       this.svg = document.createElementNS(svgNS, \"polygon\")
+    '       svg.appendChild(this.svg)
+    '       this.setcolor(<fill>)
+    '       this.width = <width>
+    '       this.height = <height>
+    '       this.setpos(<shapePos>)
+    '   }
+    "; 
+
+    result += getEncapsulation("color", "fill");
+    result += "
+    '   setwidth(width) {
+    '       this.width = width;
+    '       this.setpos(this.pos);
+    '   }
+    '   getwidth() {
+    '       return this.width;
+    '   }
+    ";
+    result += "
+    '   setheight(height) {
+    '       this.height = height;
+    '       this.setpos(this.pos);
+    '   }
+    '   getheight() {
+    '       return this.height;
+    '   }
+    ";
+    result += "
+    '   setpos(pos) {
+    '       this.pos = pos
+    '       if (this.pos === \"random\") {
+    '           this.pos = getRandomPos();
+    '       }
+    '       const x1 = this.pos.x;
+    '       const y1 = this.pos.y;
+    '       const x2 = x1 + this.width;
+    '       const y2 = y1;
+    '       const x3 = (x1 + x2) / 2;
+    '       const y3 = y1 - this.height;
+    '       this.svg.setAttribute(\"points\", " +  "`${x1}, ${y1} ${x2},${y2} ${x3},${y3}`" + ");
+    '   }
+    '   getpos() {
+    '       return this.pos;
+    '   }
+    ";
+    result += getXYEncapsulation();
+    result += "\n}\n<name> = [];\n";
+    return result;
 }
 
-str generateCopy(str t, str from, str shape, map[str, tuple[int width, int height]] triangles) {
-    result = "";
-    result += "const " + t + " = " + from + ".cloneNode(true);\n";
-    result += t + ".setAttribute(\"cx\", getRandomNum(50, 450));\n";
-    result += t + ".setAttribute(\"cy\", getRandomNum(50, 450));\n";
+str evalPos(pos) {
+    switch (pos) {
+        case pos(str x, str y): {
+            return "new Pos(<x>, <y>)";
+        }
+        case random(): {
+            return "\"random\"";
+        }
+    }
+    return "\"random\"";
+}
+value evalColor(c) {
+    switch (c) {
+        case "random": {
+            return "\"random\"";
+        }
+        default: {
+            return c;
+        }
+    }
+}
+value evalRadius(r) {
+    switch (r) {
+        case "random": {
+            return "\"random\"";
+        }
+        default: {
+            return r;
+        }
+    }
+}
+str getEncapsulation(str fieldname, str svgTag) {
+    rnd = fieldname == "color" ? "color" : "small";
+    return "
+    '   set<fieldname>(<fieldname>) {
+    '       this.<fieldname> = <fieldname> ===  \"random\" ? getRandom<rnd>() : <fieldname>
+    '       this.svg.setAttribute(\"<svgTag>\", this.<fieldname>)
+    '   }
+    '   get<fieldname>() {
+    '       return this.<fieldname>; 
+    '   }
+    ";
+}
+str getXYEncapsulation() {
+    return "
+    '   setx(val) {
+    '       this.setpos(new Pos(val, this.pos.y))
+    '   }
+    '   getx() {
+    '       return this.pos.x
+    '   }
+    '   sety(val) {
+    '       this.setpos(new Pos(this.pos.x, val))
+    '   }
+    '   gety() {
+    '       return this.pos.y
+    '   }
+    ";
+}
+str getPosEncapsulation(str xTag, str yTag) {
+    result = "
+    '   setpos(pos) {
+    '       this.pos = pos
+    '       if (this.pos === \"random\") {
+    '           this.pos = getRandomPos();
+    '           this.svg.setAttribute(\"<xTag>\", this.pos.x)
+    '           this.svg.setAttribute(\"<yTag>\", this.pos.y)
+    '       } else {
+    '           this.svg.setAttribute(\"<xTag>\", this.pos.x)
+    '           this.svg.setAttribute(\"<yTag>\", this.pos.y)
+    '       }
+    '   }
+    '   getpos() {
+    '       return this.pos;
+    '   }
+    ";
+    result += getXYEncapsulation();
     return result;
 }
 
