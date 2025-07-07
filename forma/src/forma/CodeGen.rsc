@@ -293,16 +293,50 @@ str generateRectangle(str name, list[Property] props) {
     '       this.svg = document.createElementNS(svgNS, \"rect\")
     '       svg.appendChild(this.svg)
     '       this.setcolor(<fill>)
-    '       this.setwidth(<width>)
-    '       this.setheight(<height>)
+    '       this.width  = <width>;
+    '       this.svg.setAttribute(\"width\", this.width)
+    '       this.height = <height>;
+    '       this.svg.setAttribute(\"height\", this.height)
     '       this.setpos(<shapePos>)
     '   }
     "; 
 
     result += getEncapsulation("color", "fill");
-    result += getEncapsulation("width", "width");
-    result += getEncapsulation("height", "height");
-    result += getPosEncapsulation("x", "y");
+    result += "
+    '   setwidth(width) {
+    '       this.width = width;
+    '       this.svg.setAttribute(\"width\", this.width)
+    '       this.setpos(this.pos);
+    '   }
+    '   getwidth() {
+    '       return this.width;
+    '   }
+    ";
+    result += "
+    '   setheight(height) {
+    '       this.height = height;
+    '       this.svg.setAttribute(\"height\", this.height)
+    '       this.setpos(this.pos);
+    '   }
+    '   getheight() {
+    '       return this.height;
+    '   }
+    ";
+    result += "
+    '   setpos(pos) {
+    '       this.pos = pos
+    '       if (this.pos === \"random\") {
+    '           this.pos = getRandomPos();
+    '       } 
+    '       this.svg.setAttribute(\"x\", this.pos.x - (this.width/2))
+    '       this.svg.setAttribute(\"y\", this.pos.y - (this.height/2))
+    '       
+    '   }
+    '   getpos() {
+    '       return this.pos;
+    '   }
+    ";
+    // result += getPosEncapsulation("x", "y");
     result += "\n}\n<name> = [];\n";
 
     return result;
@@ -359,9 +393,9 @@ str generateTriangle(str name, list[Property] props) {
     '       if (this.pos === \"random\") {
     '           this.pos = getRandomPos();
     '       }
-    '       const x1 = this.pos.x;
-    '       const y1 = this.pos.y;
-    '       const x2 = x1 + this.width;
+    '       const x1 = this.pos.x - (this.width / 2);
+    '       const y1 = this.pos.y + (this.height / 2);
+    '       const x2 = this.pos.x + (this.width / 2);
     '       const y2 = y1;
     '       const x3 = (x1 + x2) / 2;
     '       const y3 = y1 - this.height;

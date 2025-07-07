@@ -96,8 +96,10 @@ class Generatorr1 {
        this.svg = document.createElementNS(svgNS, "rect")
        svg.appendChild(this.svg)
        this.setcolor("random")
-       this.setwidth(10)
-       this.setheight(10)
+       this.width  = 50;
+       this.svg.setAttribute("width", this.width)
+       this.height = 50;
+       this.svg.setAttribute("height", this.height)
        this.setpos("random")
    }
     
@@ -110,47 +112,34 @@ class Generatorr1 {
    }
     
    setwidth(width) {
-       this.width = width ===  "random" ? getRandomsmall() : width
+       this.width = width;
        this.svg.setAttribute("width", this.width)
+       this.setpos(this.pos);
    }
    getwidth() {
-       return this.width; 
+       return this.width;
    }
     
    setheight(height) {
-       this.height = height ===  "random" ? getRandomsmall() : height
+       this.height = height;
        this.svg.setAttribute("height", this.height)
+       this.setpos(this.pos);
    }
    getheight() {
-       return this.height; 
+       return this.height;
    }
     
    setpos(pos) {
        this.pos = pos
        if (this.pos === "random") {
            this.pos = getRandomPos();
-           this.svg.setAttribute("x", this.pos.x)
-           this.svg.setAttribute("y", this.pos.y)
-       } else {
-           this.svg.setAttribute("x", this.pos.x)
-           this.svg.setAttribute("y", this.pos.y)
-       }
+       } 
+       this.svg.setAttribute("x", this.pos.x - (this.width/2))
+       this.svg.setAttribute("y", this.pos.y - (this.height/2))
+       
    }
    getpos() {
        return this.pos;
-   }
-    
-   setx(val) {
-       this.setpos(new Pos(val, this.pos.y))
-   }
-   getx() {
-       return this.pos.x
-   }
-   sety(val) {
-       this.setpos(new Pos(this.pos.x, val))
-   }
-   gety() {
-       return this.pos.y
    }
     
 }
@@ -195,9 +184,9 @@ class Generatort1 {
        if (this.pos === "random") {
            this.pos = getRandomPos();
        }
-       const x1 = this.pos.x;
-       const y1 = this.pos.y;
-       const x2 = x1 + this.width;
+       const x1 = this.pos.x - (this.width / 2);
+       const y1 = this.pos.y + (this.height / 2);
+       const x2 = this.pos.x + (this.width / 2);
        const y2 = y1;
        const x3 = (x1 + x2) / 2;
        const y3 = y1 - this.height;
@@ -223,7 +212,7 @@ class Generatort1 {
 }
 t1 = [];
 // Cannot copy unknown shape: c2
-t1.push(new Generatort1())
+r1.push(new Generatorr1())
 houses = [];
 for (let i=0; i < 20; i++) {houses.push(new Generatort1());}
 t1.push(...houses);
@@ -241,8 +230,8 @@ function animate() {
        // Rules
        for (i=0; i < t1.length; i++) {
               t1[i].setwidth(t1[i].getwidth() + 1);;
-       }for (i=0; i < t1.length; i++) {
-              t1[i].setheight(t1[i].getheight() + 1);;
+       }for (i=0; i < r1.length; i++) {
+              r1[i].setheight(r1[i].getheight() + 1);;
        }
 
        // Conditional rules

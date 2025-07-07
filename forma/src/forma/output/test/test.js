@@ -74,9 +74,9 @@ class Generatort1 {
        if (this.pos === "random") {
            this.pos = getRandomPos();
        }
-       const x1 = this.pos.x;
-       const y1 = this.pos.y;
-       const x2 = x1 + this.width;
+       const x1 = this.pos.x - (this.width / 2);
+       const y1 = this.pos.y + (this.height / 2);
+       const x2 = this.pos.x + (this.width / 2);
        const y2 = y1;
        const x3 = (x1 + x2) / 2;
        const y3 = y1 - this.height;
