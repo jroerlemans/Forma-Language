@@ -22,7 +22,14 @@ class Pos {
    constructor(x, y) {
        this.x = x
        this.y = y
-    }   
+   }   
+
+   add(pos) {
+       return new Pos(this.x + pos.x, this.y + pos.y);
+   }
+   sub(pos) {
+       return new Pos(this.x - pos.x, this.y - pos.y);
+   }
 }
     
 class Generatorc1 {
@@ -55,15 +62,27 @@ class Generatorc1 {
        this.pos = pos
        if (this.pos === "random") {
            this.pos = getRandomPos();
-           this.svg.setAttribute("cy", this.pos.x)
-           this.svg.setAttribute("cx", this.pos.y)
+           this.svg.setAttribute("cx", this.pos.x)
+           this.svg.setAttribute("cy", this.pos.y)
        } else {
-           this.svg.setAttribute("cy", this.pos.x)
-           this.svg.setAttribute("cx", this.pos.y)
+           this.svg.setAttribute("cx", this.pos.x)
+           this.svg.setAttribute("cy", this.pos.y)
        }
    }
    getpos() {
        return this.pos;
+   }
+   setx(val) {
+       this.setpos(new Pos(val, this.pos.y))
+   }
+   getx() {
+       return this.pos.x
+   }
+   sety(val) {
+       this.setpos(new Pos(this.pos.x, val))
+   }
+   gety() {
+       return this.pos.y
    }
     
    create() {
@@ -122,7 +141,7 @@ function animate() {
        then = now - (elapsed % fpsInterval);
        // Rules
        for (i=0; i < c1.length; i++) {
-              c1[i].setradius(c1[i].getradius() + 1);;
+              c1[i].setx(c1[i].getx() + 1);;
        }
 
        // Conditional rules

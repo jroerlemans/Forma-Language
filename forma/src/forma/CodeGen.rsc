@@ -181,11 +181,15 @@ str generateRuleUpdate(Target t, str op, Expression e) {
         } else if (op == "+=") {
             switch (field) {
                 case "pos": newValue = "<obj>[i].get<field>().add(<evalExpression(e)>)";
+                case "x": newValue = "<obj>[i].get<field>() + <evalExpression(e)>";
+                case "y": newValue = "<obj>[i].get<field>() + <evalExpression(e)>";
                 case "radius": newValue = "<obj>[i].get<field>() + <evalExpression(e)>";
             }
         } else {
             switch (field) {
                 case "pos": newValue = "<obj>[i].get<field>().sub(<evalExpression(e)>)";
+                case "x": newValue = "<obj>[i].get<field>() - <evalExpression(e)>";
+                case "y": newValue = "<obj>[i].get<field>() - <evalExpression(e)>";
                 case "radius": newValue = "<obj>[i].get<field>() - <evalExpression(e)>";
             }
         }
@@ -199,6 +203,7 @@ str evalExpression(Expression e) {
         case intExpr(val): return  "<val>";
         case strExpr(val): return  "<val>";
         case refExpr(val): return  "<val>";
+        case posExpr(pos): return  evalPos(pos);
         case random(): return  "\"random\"";
         default: throw "Expression could not be evaluated";
     }
@@ -208,7 +213,6 @@ str evalExpression(Expression e) {
 tuple[str base, str field, str subfield] getTargetObject(Target t) {
     switch (t) {
         case target2(str base, str field): return <base, field, "null">;
-        case target3(str base, str field, str subfield): return <base, field, subfield>;
         default: return <"error", "error", "error">;
     }
 }
@@ -258,9 +262,28 @@ str generatePosClass() {
     '   constructor(x, y) {
     '       this.x = x
     '       this.y = y
-    '    }   
+    '   }   
+    '
+    '   add(pos) {
+    '       return new Pos(this.x + pos.x, this.y + pos.y);
+    '   }
+    '   sub(pos) {
+    '       return new Pos(this.x - pos.x, this.y - pos.y);
+    '   }
     '}
     ";
+}
+
+str evalPos(pos) {
+    switch (pos) {
+        case pos(str x, str y): {
+            return "new Pos(<x>, <y>)";
+        }
+        case random(): {
+            return "\"random\"";
+        }
+    }
+    return "\"random\"";
 }
 
 str generateCircle(str name, list[Property] props) {
@@ -293,15 +316,7 @@ str generateCircle(str name, list[Property] props) {
                 }
             }
             case posProp(pos): {
-                switch (pos) {
-                    case pos(str x, str y): {
-                        circlePos = "new Pos(<x>, <y>)";
-                    }
-                    case random(): {
-                        circlePos = "\"random\"";
-                    }
-                }
-
+                circlePos = evalPos(pos);
             }
         }
     }
@@ -342,15 +357,27 @@ str generateCircle(str name, list[Property] props) {
     '       this.pos = pos
     '       if (this.pos === \"random\") {
     '           this.pos = getRandomPos();
-    '           this.svg.setAttribute(\"cy\", this.pos.x)
-    '           this.svg.setAttribute(\"cx\", this.pos.y)
+    '           this.svg.setAttribute(\"cx\", this.pos.x)
+    '           this.svg.setAttribute(\"cy\", this.pos.y)
     '       } else {
-    '           this.svg.setAttribute(\"cy\", this.pos.x)
-    '           this.svg.setAttribute(\"cx\", this.pos.y)
+    '           this.svg.setAttribute(\"cx\", this.pos.x)
+    '           this.svg.setAttribute(\"cy\", this.pos.y)
     '       }
     '   }
     '   getpos() {
     '       return this.pos;
+    '   }
+    '   setx(val) {
+    '       this.setpos(new Pos(val, this.pos.y))
+    '   }
+    '   getx() {
+    '       return this.pos.x
+    '   }
+    '   sety(val) {
+    '       this.setpos(new Pos(this.pos.x, val))
+    '   }
+    '   gety() {
+    '       return this.pos.y
     '   }
     ";
     result += "

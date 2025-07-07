@@ -46,6 +46,7 @@ syntax Operator
 syntax Expression 
   = strExpr: String 
   | random: "random"
+  | posExpr: Pos
   | intExpr: Number 
   | refExpr: Ident;
 

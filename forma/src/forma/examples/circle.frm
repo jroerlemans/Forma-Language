@@ -17,5 +17,5 @@ draw villas;
 draw mansions;
 
 
-Rule c1.radius += 1;
+Rule c1.x += 1;
 Rule c1.color = "blue" when c1.radius > 50;

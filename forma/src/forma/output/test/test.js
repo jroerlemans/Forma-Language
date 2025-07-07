@@ -22,7 +22,14 @@ class Pos {
    constructor(x, y) {
        this.x = x
        this.y = y
-    }   
+   }   
+
+   add(pos) {
+       return new Pos(this.x + pos.x, this.y + pos.y);
+   }
+   sub(pos) {
+       return new Pos(this.x - pos.x, this.y - pos.y);
+   }
 }
     const t1 = document.createElementNS(svgNS, "polygon")
 t1.setAttribute("points", "100,100 160,100 130,60")
