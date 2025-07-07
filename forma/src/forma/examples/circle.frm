@@ -4,6 +4,11 @@ Circle c1 {
     pos = random
 };
 
+Rectangle r1 {
+    color = random,
+    pos = random
+};
+
 Repeat houses {
     shape = c1,
     amount = 10
@@ -12,10 +17,8 @@ Repeat houses {
 Copy c2 as [c3];
 Copy houses as [villas, mansions];
 
-draw houses;
-draw villas;
-draw mansions;
+draw r1;
 
 
-Rule c1.x += 1;
+Rule c1.radius += 1;
 Rule c1.color = "blue" when c1.radius > 50;

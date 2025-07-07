@@ -8,7 +8,10 @@ function getRandomNum(min, max) {
 function getRandomPos() {
    return new Pos(getRandomNum(0, WIDTH), getRandomNum(0, HEIGHT));
 }
-function getRandomColor() {
+function getRandomsmall() {
+   return getRandomNum(0, 30);
+}
+function getRandomcolor() {
   var letters = "0123456789ABCDEF";
   var color = "#";
   for (var i = 0; i < 6; i++) {

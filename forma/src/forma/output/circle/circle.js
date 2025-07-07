@@ -8,7 +8,10 @@ function getRandomNum(min, max) {
 function getRandomPos() {
    return new Pos(getRandomNum(0, WIDTH), getRandomNum(0, HEIGHT));
 }
-function getRandomColor() {
+function getRandomsmall() {
+   return getRandomNum(0, 30);
+}
+function getRandomcolor() {
   var letters = "0123456789ABCDEF";
   var color = "#";
   for (var i = 0; i < 6; i++) {
@@ -33,7 +36,6 @@ class Pos {
 }
     
 class Generatorc1 {
-    
    constructor() {
        this.svg = document.createElementNS(svgNS, "circle")
        svg.appendChild(this.svg)
@@ -43,7 +45,7 @@ class Generatorc1 {
    }
     
    setcolor(color) {
-       this.color = color ===  "random" ? getRandomColor() : color
+       this.color = color ===  "random" ? getRandomcolor() : color
        this.svg.setAttribute("fill", this.color)
    }
    getcolor() {
@@ -51,11 +53,11 @@ class Generatorc1 {
    }
     
    setradius(radius) {
-       this.radius = radius === "random" ? getRandomNum(1, 30) : radius
+       this.radius = radius ===  "random" ? getRandomsmall() : radius
        this.svg.setAttribute("r", this.radius)
    }
    getradius() {
-       return this.radius;
+       return this.radius; 
    }
     
    setpos(pos) {
@@ -85,49 +87,74 @@ class Generatorc1 {
        return this.pos.y
    }
     
-   create() {
+}
+c1 = [];
+
+class Generatorr1 {
+   constructor() {
+       this.svg = document.createElementNS(svgNS, "rect")
        svg.appendChild(this.svg)
+       this.setcolor("random")
+       this.setwidth(10)
+       this.setheight(10)
+       this.setpos("random")
+   }
+    
+   setcolor(color) {
+       this.color = color ===  "random" ? getRandomcolor() : color
+       this.svg.setAttribute("fill", this.color)
+   }
+   getcolor() {
+       return this.color; 
+   }
+    
+   setwidth(width) {
+       this.width = width ===  "random" ? getRandomsmall() : width
+       this.svg.setAttribute("width", this.width)
+   }
+   getwidth() {
+       return this.width; 
+   }
+    
+   setheight(height) {
+       this.height = height ===  "random" ? getRandomsmall() : height
+       this.svg.setAttribute("height", this.height)
+   }
+   getheight() {
+       return this.height; 
+   }
+    
+   setpos(pos) {
+       this.pos = pos
+       if (this.pos === "random") {
+           this.pos = getRandomPos();
+           this.svg.setAttribute("x", this.pos.x)
+           this.svg.setAttribute("y", this.pos.y)
+       } else {
+           this.svg.setAttribute("x", this.pos.x)
+           this.svg.setAttribute("y", this.pos.y)
+       }
+   }
+   getpos() {
+       return this.pos;
+   }
+   setx(val) {
+       this.setpos(new Pos(val, this.pos.y))
+   }
+   getx() {
+       return this.pos.x
+   }
+   sety(val) {
+       this.setpos(new Pos(this.pos.x, val))
+   }
+   gety() {
+       return this.pos.y
    }
     
 }
-c1 = []
-    // Cannot copy unknown shape: c2
-houses = [];
-houses.push(new Generatorc1())
-houses.push(new Generatorc1())
-houses.push(new Generatorc1())
-houses.push(new Generatorc1())
-houses.push(new Generatorc1())
-houses.push(new Generatorc1())
-houses.push(new Generatorc1())
-houses.push(new Generatorc1())
-houses.push(new Generatorc1())
-houses.push(new Generatorc1())
-c1.push(...houses);
-villas = [];
-villas.push(new Generatorc1())
-villas.push(new Generatorc1())
-villas.push(new Generatorc1())
-villas.push(new Generatorc1())
-villas.push(new Generatorc1())
-villas.push(new Generatorc1())
-villas.push(new Generatorc1())
-villas.push(new Generatorc1())
-villas.push(new Generatorc1())
-villas.push(new Generatorc1())
-c1.push(...villas);
-mansions = [];
-mansions.push(new Generatorc1())
-mansions.push(new Generatorc1())
-mansions.push(new Generatorc1())
-mansions.push(new Generatorc1())
-mansions.push(new Generatorc1())
-mansions.push(new Generatorc1())
-mansions.push(new Generatorc1())
-mansions.push(new Generatorc1())
-mansions.push(new Generatorc1())
-mansions.push(new Generatorc1())
-c1.push(...mansions);
+r1 = [];
+// Cannot copy unknown shape: c2
+r1.push(new Generatorr1())
 
 fps = 60;
 fpsInterval = 1000 / fps;
@@ -141,7 +168,7 @@ function animate() {
        then = now - (elapsed % fpsInterval);
        // Rules
        for (i=0; i < c1.length; i++) {
-              c1[i].setx(c1[i].getx() + 1);;
+              c1[i].setradius(c1[i].getradius() + 1);;
        }
 
        // Conditional rules

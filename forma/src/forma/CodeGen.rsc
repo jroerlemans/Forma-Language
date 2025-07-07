@@ -181,16 +181,12 @@ str generateRuleUpdate(Target t, str op, Expression e) {
         } else if (op == "+=") {
             switch (field) {
                 case "pos": newValue = "<obj>[i].get<field>().add(<evalExpression(e)>)";
-                case "x": newValue = "<obj>[i].get<field>() + <evalExpression(e)>";
-                case "y": newValue = "<obj>[i].get<field>() + <evalExpression(e)>";
-                case "radius": newValue = "<obj>[i].get<field>() + <evalExpression(e)>";
+                default : newValue = "<obj>[i].get<field>() + <evalExpression(e)>";
             }
         } else {
             switch (field) {
                 case "pos": newValue = "<obj>[i].get<field>().sub(<evalExpression(e)>)";
-                case "x": newValue = "<obj>[i].get<field>() - <evalExpression(e)>";
-                case "y": newValue = "<obj>[i].get<field>() - <evalExpression(e)>";
-                case "radius": newValue = "<obj>[i].get<field>() - <evalExpression(e)>";
+                default : newValue = "<obj>[i].get<field>() - <evalExpression(e)>";
             }
         }
     }
@@ -246,7 +242,10 @@ str generateSVGWrapper() {
     'function getRandomPos() {
     '   return new Pos(getRandomNum(0, WIDTH), getRandomNum(0, HEIGHT));
     '}
-    'function getRandomColor() {
+    'function getRandomsmall() {
+    '   return getRandomNum(0, 30);
+    '}
+    'function getRandomcolor() {
     '  var letters = \"0123456789ABCDEF\";
     '  var color = \"#\";
     '  for (var i = 0; i \< 6; i++) {
@@ -285,83 +284,49 @@ str evalPos(pos) {
     }
     return "\"random\"";
 }
-
-str generateCircle(str name, list[Property] props) {
-    defaultPos = 250; // TODO: Hardcoded value should be middle of the canvas
-    radius = "110";
-    circlePos = "new Pos(<250>, <250>)";
-    xPos = defaultPos;
-    yPos = defaultPos;
-    fill = "blue";
-    for (p <- props) {
-        switch (p) {
-            case color(c): {
-                switch (c) {
-                    case "random": {
-                        fill = "\"random\"";
-                    }
-                    default: {
-                        fill = c;
-                    }
-                }
-            }
-            case radiusProp(r): {
-                switch (r) {
-                    case "random": {
-                        radius ="\"random\"";
-                    }
-                    default: {
-                        radius = r;
-                    }
-                }
-            }
-            case posProp(pos): {
-                circlePos = evalPos(pos);
-            }
+value evalColor(c) {
+    switch (c) {
+        case "random": {
+            return "\"random\"";
+        }
+        default: {
+            return c;
         }
     }
-
-    result = "
-    'class Generator<name> {
-    ";
-    result += "
-    '   constructor() {
-    '       this.svg = document.createElementNS(svgNS, \"circle\")
-    '       svg.appendChild(this.svg)
-    '       this.setcolor(<fill>)
-    '       this.setpos(<circlePos>)
-    '       this.setradius(<radius>)
+}
+value evalRadius(r) {
+    switch (r) {
+        case "random": {
+            return "\"random\"";
+        }
+        default: {
+            return r;
+        }
+    }
+}
+str getEncapsulation(str fieldname, str svgTag) {
+    rnd = fieldname == "color" ? "color" : "small";
+    return "
+    '   set<fieldname>(<fieldname>) {
+    '       this.<fieldname> = <fieldname> ===  \"random\" ? getRandom<rnd>() : <fieldname>
+    '       this.svg.setAttribute(\"<svgTag>\", this.<fieldname>)
     '   }
-    "; 
-
-    result += "
-    '   setcolor(color) {
-    '       this.color = color ===  \"random\" ? getRandomColor() : color
-    '       this.svg.setAttribute(\"fill\", this.color)
-    '   }
-    '   getcolor() {
-    '       return this.color; 
-    '   }
-    ";
-    result += "
-    '   setradius(radius) {
-    '       this.radius = radius === \"random\" ? getRandomNum(1, 30) : radius
-    '       this.svg.setAttribute(\"r\", this.radius)
-    '   }
-    '   getradius() {
-    '       return this.radius;
+    '   get<fieldname>() {
+    '       return this.<fieldname>; 
     '   }
     ";
-    result += "
+}
+str getPosEncapsulation(str xTag, str yTag) {
+    return "
     '   setpos(pos) {
     '       this.pos = pos
     '       if (this.pos === \"random\") {
     '           this.pos = getRandomPos();
-    '           this.svg.setAttribute(\"cx\", this.pos.x)
-    '           this.svg.setAttribute(\"cy\", this.pos.y)
+    '           this.svg.setAttribute(\"<xTag>\", this.pos.x)
+    '           this.svg.setAttribute(\"<yTag>\", this.pos.y)
     '       } else {
-    '           this.svg.setAttribute(\"cx\", this.pos.x)
-    '           this.svg.setAttribute(\"cy\", this.pos.y)
+    '           this.svg.setAttribute(\"<xTag>\", this.pos.x)
+    '           this.svg.setAttribute(\"<yTag>\", this.pos.y)
     '       }
     '   }
     '   getpos() {
@@ -380,60 +345,73 @@ str generateCircle(str name, list[Property] props) {
     '       return this.pos.y
     '   }
     ";
-    result += "
-    '   create() {
-    '       svg.appendChild(this.svg)
-    '   }
-    ";
-    result += "
-    '}
-    '<name> = []
-    ";
-    return result;
 }
 
-str generateRectangle(str name, list[Property] props) {
-    result = "const " + name +  " = document.createElementNS(svgNS, \"rect\")\n";
+str generateCircle(str name, list[Property] props) {
     defaultPos = 250; // TODO: Hardcoded value should be middle of the canvas
-    width = 10;
-    height = 10;
+    radius = "110";
+    circlePos = "new Pos(<250>, <250>)";
     xPos = defaultPos;
     yPos = defaultPos;
     fill = "blue";
     for (p <- props) {
         switch (p) {
-            case color(c): {
-                switch (c) {
-                    case "random": {
-                        fill = "\"random\"";
-                    }
-                    default: {
-                        fill = c;
-                    }
-                }
-            }
-            case widthProp(w): width = toInt(w);
-            case heightProp(h): height = toInt(h);
-            case posProp(pos): {
-                switch (pos) {
-                    case pos(str x, str y): {
-                        result += name + ".setAttribute(\"x\", " +  "<x>" + ")\n";
-                        result += name + ".setAttribute(\"y\", " +  "<y>" + ")\n";
-                    }
-                    case random(): {
-                        result += name + ".setAttribute(\"x\", getRandomNum(100, 400))\n";
-                        result += name + ".setAttribute(\"y\", getRandomNum(100, 400))\n";
-                    }
-                }
-
-            }
+            case color(c): fill = evalColor(c);
+            case radiusProp(r): radius = evalRadius(r);
+            case posProp(pos): circlePos = evalPos(pos);
         }
     }
-    result += name + ".setAttribute(\"fill\", " + fill + ")\n";
-    result += name + ".setAttribute(\"width\", " +  "<width>" + ")\n";
-    result += name + ".setAttribute(\"height\", " +  "<height>" + ")\n";
-    //result += name + ".setAttribute(\"cx\", " +  "<xPos>" + ")\n";
-    //result += name + ".setAttribute(\"cy\", " +  "<yPos>" + ")\n";
+
+    result = "\nclass Generator<name> {";
+    result += "
+    '   constructor() {
+    '       this.svg = document.createElementNS(svgNS, \"circle\")
+    '       svg.appendChild(this.svg)
+    '       this.setcolor(<fill>)
+    '       this.setpos(<circlePos>)
+    '       this.setradius(<radius>)
+    '   }
+    "; 
+
+    result += getEncapsulation("color", "fill");
+    result += getEncapsulation("radius", "r");
+    result += getPosEncapsulation("cx", "cy");
+    result += "\n}\n<name> = [];\n";
+    return result;
+}
+
+str generateRectangle(str name, list[Property] props) {
+    width = 10;
+    height = 10;
+    shapePos = "new Pos(<250>, <250>)";
+    fill = "blue";
+    for (p <- props) {
+        switch (p) {
+            case color(c): fill = evalColor(c);
+            case widthProp(w): width = toInt(w);
+            case heightProp(h): height = toInt(h);
+            case posProp(pos): shapePos = evalPos(pos);
+        }
+    }
+
+    result = "\nclass Generator<name> {";
+    result += "
+    '   constructor() {
+    '       this.svg = document.createElementNS(svgNS, \"rect\")
+    '       svg.appendChild(this.svg)
+    '       this.setcolor(<fill>)
+    '       this.setwidth(<width>)
+    '       this.setheight(<height>)
+    '       this.setpos(<shapePos>)
+    '   }
+    "; 
+
+    result += getEncapsulation("color", "fill");
+    result += getEncapsulation("width", "width");
+    result += getEncapsulation("height", "height");
+    result += getPosEncapsulation("x", "y");
+    result += "\n}\n<name> = [];\n";
+
     return result;
 }
 
